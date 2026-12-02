@@ -93,18 +93,18 @@
     <!-- Settings -->
     <string name="pref_logging_title">Rögzítési beállítások</string>
     <string name="log_gpx_title">GPX formátum használata</string>
-    <string name="log_gpx_summary">Pozíció rögzítése GPX v1.0 fájlformátumba</string>
+    <string name="log_gpx_summary">Helyadatok rögzítése GPX 1.0 formátumú fájlba</string>
     <string name="log_gpx_11_title">GPX 1.1 használata</string>
     <string name="log_gpx_11_summary">GPX 1.1 formátum használata GPX 1.0 helyett</string>
     <string name="log_kml_title">KML formátum használata</string>
-    <string name="log_kml_summary">Pozíció rögzítése KML v2.2 fájlformátumba</string>
+    <string name="log_kml_summary">Helyadatok rögzítése KML 2.2 formátumú fájlba</string>
     <string name="log_plain_text_title">CSV formátum használata</string>
     <string name="log_plain_text_csv_advanced_title">CSV-rögzítés beállításai</string>
     <string name="log_plain_text_csv_field_delimiter">CSV-mezőhatároló</string>
     <string name="log_plain_text_decimal_comma">Tizedeselválasztóként vessző (,) használata pont (.) helyett</string>
-    <string name="log_plain_text_summary">Pozíció rögzítése CSV fájlformátumba</string>
+    <string name="log_plain_text_summary">Helyadatok rögzítése CSV-fájlba</string>
     <string name="log_json_title">GeoJSON formátum használata</string>
-    <string name="log_json_summary">Pozíció rögzítése GeoJSON fájlformátumba</string>
+    <string name="log_json_summary">Helyadatok rögzítése GeoJSON-fájlba</string>
     <string name="new_file_creation_title">Naplófájl létrehozása</string>
     <string name="new_file_creation_summary">Új fájl létrehozása naponta egyszer vagy minden indításkor.</string>
     <string name="new_file_creation_onceamonth">Havonta egyszer</string>
@@ -119,7 +119,7 @@
     <string name="time_before_logging_summary">Leggyakoribb rögzítéshez adjon meg 0-t. Ritkább rögzítés kíméli az akkumulátort. Rendszer akkumulátor-beállításai felülírhatják ezt a beállítást. Lásd a súgót és a GYIK-et.</string>
     <string name="time_before_logging_dialog_title">Idő másodpercben</string>
     <string name="time_before_logging_hint">Adja meg másodpercben (max 9999)</string>
-    <string name="keep_fix_summary">Legyen óvatos, ez jelentősen csökkenti az akkumulátor üzemidőt. Csak akkor használja, ha ritka rögzítés mellett nagyobb pontosságra van szüksége.</string>
+    <string name="keep_fix_summary">Legyen óvatos, ez jelentősen csökkenti az akkumulátor üzemidejét. Csak akkor használja, ha ritka rögzítés mellett nagyobb pontosságra van szüksége.</string>
     <string name="keep_fix_title">GPS bekapcsolva tartása a helymeghatározások között</string>
     <string name="retry_time_title">Pontosítási időkorlát</string>
     <string name="retry_time_summary">Első pozíció meghatározása után az alkalmazás ennyi ideig próbál a pontosságszűrőnek megfelelő pozíciót találni.</string>
@@ -181,7 +181,7 @@
     <string name="owncloud_setup_title">ownCloud</string>
     <string name="owncloud_server_summary">ownCloud alap-URL</string>
     <string name="owncloud_directory_summary">ownCloud-on használandó mappa. Léteznie kell, különben a feltöltés sikertelen lesz.</string>
-    <string name="owncloud_test_summary">Teszt fájl feltöltése az ownCloud szerverre</string>
+    <string name="owncloud_test_summary">Tesztfájl feltöltése az ownCloud-ra</string>
     <string name="owncloud_testing">OwnCloud feltöltés tesztelése</string>
     <string name="menu_upload">Feltöltés</string>
     <string name="autoemail_from">Feladó címe</string>
@@ -207,8 +207,8 @@
     <string name="shortcut_start">Indítás</string>
     <string name="shortcut_stop">Leállítás</string>
     <string name="shortcut_pickaction">Válasszon műveletet</string>
-    <string name="log_opengts_title">Rögzítés OpenGTS szerverre</string>
-    <string name="log_opengts_summary">GPRMC adat küldése OpenGTS szerverre. </string>
+    <string name="log_opengts_title">Rögzítés OpenGTS-re</string>
+    <string name="log_opengts_summary">GPRMC adat küldése OpenGTS-re.</string>
     <string name="opengts_setup_title">OpenGTS</string>
     <string name="autoopengts_server_category">OpenGTS beállítások</string>
     <string name="autoopengts_server">Szerver</string>
@@ -272,7 +272,7 @@
     <string name="txt_latitude_short">Sz</string>
     <string name="txt_longitude_short">H</string>
     <string name="log_nmea_title">Rögzítés NMEA-ba</string>
-    <string name="log_nmea_summary">Nyers NMEA fájl készítése, miközben pozíciót próbál találni. Ez a fájl nagyon gyorsan növekszik. Csak akkor működik, ha a GPS használatban van. </string>
+    <string name="log_nmea_summary">Nyers NMEA-fájlt hoz létre a helymeghatározás során. Ez a fájl nagyon gyorsan növekszik. Csak a GPS használata közben működik.</string>
     <string name="autoopengts_accountname">Fióknév</string>
     <string name="listeners_gps">GPS</string>
     <string name="listeners_gps_title">GPS/GNSS-helyadatok rögzítése</string>
@@ -309,7 +309,7 @@
     <string name="altitude_subtractgeoidheight_summary">WGS84 szerinti magasság helyett a közepes tengerszinthez (MSL) viszonyított magasságot használja, a geoidmagasságot levonva a GPS-magasságból. Csak műholdas GPS-pontokra vonatkozik, hálózati vagy NMEA-pontokra nem.</string>
     <string name="altitude_subtractgeoidheight_title">MSL használata WGS84 helyett</string>
     <string name="altitude_subtractoffset_title">Magasságkorrekció levonása</string>
-    <string name="altitude_subtractoffset_summary">Méterben megadott érték kivonódik a GPS magasságából. Ha negatív számként adja meg hozzáadódik. Csak a GPS műholdas pontokra vonatkozik, a hálózatira vagy az NMEA-ra nem.</string>
+    <string name="altitude_subtractoffset_summary">GPS-magasságból levonandó érték méterben. Negatív szám megadásával növelheti a magasságot. Csak műholdas GPS-pontokra vonatkozik, hálózati vagy NMEA-pontokra nem.</string>
     <string name="upload_failure">Fájl feltöltése nem sikerült</string>
     <string name="inaccurate_point_discarded">Pontatlan pozíció eldobva</string>
     <string name="not_enough_distance_traveled">Csak %s m elmozdulás történt. Pont elvetve.</string>
@@ -324,10 +324,10 @@
     <string name="profile_default">Alapértelmezett profil</string>
     <string name="profile_add_new">Profil hozzáadása</string>
     <string name="gpslogger_permissions_rationale_title">Szükséges engedélyek</string>
-    <string name="gpslogger_permissions_rationale_message_basic"><![CDATA[Az alkalmazásnak különféle engedélyekre van szüksége a megfelelő működéshez. Mostantól a rendszer többször kéri a különböző engedélyek megadását (elnézést). Itt található az egyes engedélyek magyarázata. ]]></string>
-    <string name="gpslogger_permissions_rationale_message_location"><![CDATA[<b>Készülék helymeghatározása</b> - Ez a jogosultság lehetővé teszi a helymeghatározási adatok kiolvasását a mobiltornyokból és a készülék GPS hardveréből.]]></string>
+    <string name="gpslogger_permissions_rationale_message_basic"><![CDATA[Alkalmazásnak különféle engedélyekre van szüksége a megfelelő működéshez. Rendszer most egymás után több engedély megadását kéri (elnézést). Itt található az egyes engedélyek magyarázata.]]></string>
+    <string name="gpslogger_permissions_rationale_message_location"><![CDATA[<b>Készülék helyadatai</b> - Ez az engedély lehetővé teszi a mobilhálózati adótornyokból és a készülék GPS-hardveréből származó helyadatok kiolvasását.]]></string>
     <string name="gpslogger_permissions_rationale_message_storage"><![CDATA[<b>Fotók, média, fájlok</b> - Ez az engedély lehetővé teszi naplófájlok és tesztfájlok írását a tárhelyre, valamint a feltöltendő vagy megosztandó fájlok olvasását. Az alkalmazás nem fér hozzá a fényképekhez vagy egyéb médiafájlokhoz.]]></string>
-    <string name="gpslogger_permissions_rationale_message_location_background"><![CDATA[<b>Mindig engedélyezve</b> - Engedélyezi az alkalmazásnak, hogy megkapja a helyfrissítéseket, amikor a háttérben fut. ]]></string>
+    <string name="gpslogger_permissions_rationale_message_location_background"><![CDATA[<b>Mindig engedélyezve</b> - Lehetővé teszi, hogy az alkalmazás a háttérben futva is megkapja a friss helyadatokat. ]]></string>
     <string name="gpslogger_permissions_rationale_message_battery_optimization"><![CDATA[<b>Akkumulátoroptimalizálás figyelmen kívül hagyása</b> - Engedélyezze az alkalmazásnak a háttérben való futását az akkumulátoroptimalizálás csökkentésével. ]]></string>
     <string name="gpslogger_permissions_permanently_denied"><![CDATA["Alkalmazás egy vagy több szükséges engedélyét megtagadta.  Engedélyek megadásához indítsa újra az alkalmazást, vagy nyissa meg a rendszerbeállításokat.  <br><br>Ha véglegesen megtagadta az engedélyeket, a rendszerbeállításokban visszaállíthatja őket. "]]></string>
     <string name="gpslogger_permissions_background_location"><![CDATA[Ahhoz, hogy a GPSLogger a háttérben futhasson, további engedélyt kell megadnia. Következő képernyőn válassza ki:]]></string>
@@ -363,7 +363,7 @@
     <string name="app_theme_dark">Sötét téma</string>
     <string name="app_theme_setting">Meghatározza, hogy világos vagy sötét legyen az alkalmazás felülete</string>
     <string name="file_logging_log_time_with_offset_title">Időpont rögzítése időzóna-eltolással</string>
-    <string name="file_logging_log_time_with_offset_summary">Ahol lehetséges, ISO8601 szerinti időpontot időzóna-eltolással írja ki UTC helyett.</string>
+    <string name="file_logging_log_time_with_offset_summary">Ahol lehetséges, az ISO 8601 szerinti időpontot UTC helyett időzóna-eltolással írja ki.</string>
     <string name="txt_battery_charging">Töltés</string>
     <string name="logging_advanced_delete_files">Kijelölt fájlok törlése</string>
     <string name="logging_advanced_delete_files_summary">Több fájl kiválasztásához nyomja meg hosszan az egyik fájlt.</string>
