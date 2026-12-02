@@ -1,4 +1,4 @@
-"Kis erőforrásigényű, akkumulátorkímélő GPS-naplózó. Az alkalmazás meghatározott időközönként fájlba rögzíti a GPS-koordinátákat az SD-kártyán.  A háttérben fut, így hosszú séta, túra, repülőút, fényképezés vagy akár egy rövid bevásárlás során is a lehető legtovább működhet.  A számítógéphez visszatérve a fájlokat fényképek földrajzi címkézésére, utazási oldalakra történő feltöltésre, a Google Földben való megjelenítésre és más célokra használhatja.
+"Kis erőforrásigényű, akkumulátorkímélő GPS-naplózó. Az alkalmazás meghatározott időközönként fájlba rögzíti a GPS-koordinátákat az SD-kártyán.  A háttérben fut, így hosszú séta, túra, repülőút, fényképezés vagy akár egy rövid bevásárlás során is a lehető legtovább működhet.   A számítógéphez visszatérve a fájlokat fényképek földrajzi címkézésére, utazási oldalakra történő feltöltésre, a Google Földben való megjelenítésre és más célokra használhatja.
 
 
 További információ: <a href="https://gpslogger.app">https://gpslogger.app</a>
