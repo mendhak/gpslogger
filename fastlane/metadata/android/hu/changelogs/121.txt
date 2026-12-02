@@ -2,4 +2,4 @@
 * Hibajavítás: az egyéni URL-időbélyegekben kódolja a + jelet
 * Hibajavítás: időzítő nem állt alaphelyzetbe profilváltáskor
 * Hibajavítás: a navigációs menü bezárásakor először a profillistát zárja be.
-* Hibajavítás: ha rákattint egy elemre a profillistában, tartsa nyitva a navigációs menüot
+* Hibajavítás: ha rákattint egy elemre a profillistában, tartsa nyitva a navigációs menüt
