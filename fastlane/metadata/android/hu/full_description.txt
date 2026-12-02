@@ -3,7 +3,7 @@
 
 További információ: <a href="https://gpslogger.app">https://gpslogger.app</a>
 
-<b>Megjegyzés:</b>: Ne felejtse el a <b>Allow all the time</b> lehetőséget választani ennél az alkalmazásnál az operációs rendszer beállításaiban, hogy lehetővé tegye számára a helyadatok naplózását a háttérben.
+<b>Megjegyzés</b>: Ne felejtse el a <b>Allow all the time</b> lehetőséget választani ennél az alkalmazásnál az operációs rendszer beállításaiban, hogy lehetővé tegye számára a helyadatok naplózását a háttérben.
 
 <b>Jellemzők</b>
 
@@ -18,7 +18,7 @@ További információ: <a href="https://gpslogger.app">https://gpslogger.app</a>
 <li>Helymeghatározáshoz mobiltornyokat használ, ha a GPS ki van kapcsolva</li>
 <li>Választhat a hálózati, GPS-es és passzív helymeghatározó szolgáltatók közül</li>
 <li>Automatikusan feltöltheti vagy e-mailben elküldheti a fájlt meghatározott időközönként olyan célhelyekre, mint például e-mail, FTP, Dropbox, OpenStreetMap, Google Drive vagy egyéni URL.</li>
-<li>Pozíció vagy naplófájlok megosztása SMS-ben/e-mailben (és egyéb alkalmazásokban, például a Facebookon vagy a Twitteren, attól függően, hogy mit telepített)
+<li>Pozíció vagy naplófájlok megosztása SMS-ben/e-mailben (és egyéb alkalmazásokban, például a Facebookon vagy a Twitteren, attól függően, hogy mit telepített)</li>
 <li>Rögzítés indítása a telefon bekapcsolásakor</li>
 <li>Műveletek előhívása a Taskerből vagy más automatizálási alkalmazásokból.</li>
 <li>Adhat neki egy előre beállított fájlt a saját értékeivel a terjesztéshez</li>
