@@ -1,2 +1,2 @@
-GPSLogger átalakítva F-Droidhoz.
-Google Drive, Tevékenység felismerés és a Play Services függőségek eltávolítva.
+GPSLogger újracsomagolása az F-Droidhoz.
+Google Drive tevékenységfelismerés és Play Services függőségeinek eltávolítása.
