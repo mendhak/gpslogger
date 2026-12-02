@@ -87,7 +87,7 @@
     <string name="time_hms_format" formatted="false">%só %sp %smp</string>
     <string name="accuracy_within" formatted="false">%s %s-en belül</string>
     <!-- Settings activity -->
-    <string name="settings_distance_in_meters">Távolság-szűrő (méter)</string>
+    <string name="settings_distance_in_meters">Távolságszűrő (méter)</string>
     <string name="settings_accuracy_in_meters">Pontosság méterben</string>
     <string name="settings_enter_meters">Adja meg méterben (max 9999)</string>
     <!-- Settings -->
@@ -109,7 +109,7 @@
     <string name="new_file_creation_summary">Új fájl létrehozása naponta egyszer vagy minden indításkor.</string>
     <string name="new_file_creation_onceamonth">Havonta egyszer</string>
     <string name="new_file_creation_onceaday">Naponta egyszer</string>
-    <string name="new_file_creation_everystart">Minden indításakor</string>
+    <string name="new_file_creation_everystart">Minden indításkor</string>
     <string name="new_file_creation_custom">Egyedi fájl</string>
     <string name="new_file_custom_title">Egyedi fájlnév</string>
     <string name="new_file_custom_summary">Használhat tetszőleges fájlnevet. Tetszés szerint adhat hozzá paramétereket (sorozatszám, év, óra, perc, stb). A nagyon dinamikus fájlnevek nem biztos, hogy jól fognak működni, mert az automatikus küldés csak az utolsó fájlt küldi el.</string>
@@ -154,7 +154,7 @@
     <string name="osm_setup_title">OpenStreetMap</string>
     <string name="osm_lbl_authorize">Alkalmazás engedélyezése</string>
     <string name="osm_resetauth">Engedélyezés visszavonása</string>
-    <string name="osm_lbl_authorize_description">Engedélyt kell adnia az alkalmazásnak ahhoz, hogy a GPS-nyomokat feltölthesse az OpenStreetMap-be. Itt állíthat be címkéket, leírásokat és láthatóságot.</string>
+    <string name="osm_lbl_authorize_description">Engedélyt kell adnia az alkalmazásnak, hogy a GPS-nyomvonalakat feltölthesse OpenStreetMap-be. Engedélyezés után itt állíthat be címkéket, leírásokat és láthatóságot.</string>
     <string name="osm_resetauth_summary">Távolítsa el az OSM fiók helyi engedélyeit. </string>
     <string name="osm_auth_error">Hiba történt az OpenStreetMap szerverekhez kapcsolódáskor. Ellenőrizze a telefon internet kapcsolatát, vagy próbálkozzon később.</string>
     <string name="osm_visibility">Láthatóság</string>
@@ -179,7 +179,7 @@
     <string name="dropbox_unauthorize_description">Dropbox hozzáférés engedélyezve. Fájlok feltöltésre kerülnek a \"Apps\\GPSLogger for Android\" mappába. Bármikor megszüntetheti a kapcsolatot.</string>
     <string name="dropbox_couldnotauthorize">Nem sikerült engedélyezni a Dropboxot, próbálja meg később</string>
     <string name="owncloud_setup_title">ownCloud</string>
-    <string name="owncloud_server_summary">ownCloud URL</string>
+    <string name="owncloud_server_summary">ownCloud alap-URL</string>
     <string name="owncloud_directory_summary">ownCloud-on használandó mappa. Léteznie kell, különben a feltöltés sikertelen lesz.</string>
     <string name="owncloud_test_summary">Teszt fájl feltöltése az ownCloud szerverre</string>
     <string name="owncloud_testing">OwnCloud feltöltés tesztelése</string>
@@ -216,7 +216,7 @@
     <string name="opengts_server_communication_method">Kommunikációs módszer</string>
     <string name="opengts_server_communication_method_summary">HTTP vagy Raw Socket alapú kommunikáció</string>
     <string name="autoopengts_server_path">Kiszolgáló elérési útja</string>
-    <string name="autoopengts_server_path_summary">Opcionális és csak HTTP-alapú kommunikációhoz. Például: \"/ gprmc / Data\"</string>
+    <string name="autoopengts_server_path_summary">Opcionális és csak HTTP-alapú kommunikációhoz. Például: \"/gprmc/Data\"</string>
     <string name="autoopengts_device_id">Eszközazonosító</string>
     <string name="autoftp_username">Felhasználónév</string>
     <string name="autoftp_password">Jelszó</string>
@@ -233,7 +233,7 @@
     <string name="autoftp_test_summary">Tesztfájl feltöltése az FTP-kiszolgálóra</string>
     <string name="autoftp_testing">FTP feltöltés tesztelése</string>
     <string name="autoftp_invalid_settings">Érvénytelen beállítások</string>
-    <string name="autoftp_invalid_summary">Néhány beállítás érvénytelen. Kérjük ellenőrizze, hogy minden mezőt kitöltött.</string>
+    <string name="autoftp_invalid_summary">Néhány beállítás érvénytelen. Ellenőrizze, hogy minden mezőt kitöltött-e.</string>
     <string name="autoftp_setup_title">FTP</string>
     <string name="menu_faq">Súgó és GYIK</string>
     <string name="log_customurl_title">Rögzítés egyedi URL-re</string>
@@ -241,7 +241,7 @@
     <string name="log_customurl_summary">Helyinformációk küldése saját szerverre HTTP-n</string>
     <string name="txt_annotation">Megjegyzés:</string>
     <string name="txt_time_isoformat">UTC idő (2011-12-25T15:27:33Z):</string>
-    <string name="txt_time_with_offset_isoformat">Időzóna-eltolással (2011-12-25T11:27:33+04:00):</string>
+    <string name="txt_time_with_offset_isoformat">Idő Időzóna-eltolással (2011-12-25T11:27:33+04:00):</string>
     <string name="txt_date_isoformat">Dátum (2011-12-25):</string>
     <string name="txt_provider">Szolgáltató:</string>
     <string name="annotation_requires_logging">Megjegyzés rögzítése CSV/GPX/KML/Egyedi URL/GeoJSON-ba</string>
@@ -306,9 +306,9 @@
     <string name="no_network_message">Nem áll rendelkezésre hálózat</string>
     <string name="hide_notification_buttons">Gombok elrejtése értesítésből</string>
     <string name="restart_required">Beállítás életbe léptetéséhez újra kell indítania a GPSLogger-t</string>
-    <string name="altitude_subtractgeoidheight_summary">Átlagos tengerszint feletti magasság (MSL) használata WGS84 magasság helyett. Levonja a geoid magasságot a GPS magasságból. Csak GPS pontok esetén, hálózati vagy NMEA pontokra nem vonatkozik.</string>
+    <string name="altitude_subtractgeoidheight_summary">GPS-magasságból levonandó érték méterben. Negatív érték megadásával növelheti a magasságot. Csak műholdas GPS-pontokra vonatkozik, hálózati vagy NMEA-pontokra nem.</string>
     <string name="altitude_subtractgeoidheight_title">MSL használata WGS84 helyett</string>
-    <string name="altitude_subtractoffset_title">Kivonandó Magasságeltolás</string>
+    <string name="altitude_subtractoffset_title">Magasságkorrekció levonása</string>
     <string name="altitude_subtractoffset_summary">Méterben megadott érték kivonódik a GPS magasságából. Ha negatív számként adja meg hozzáadódik. Csak a GPS műholdas pontokra vonatkozik, a hálózatira vagy az NMEA-ra nem.</string>
     <string name="upload_failure">Fájl feltöltése nem sikerült</string>
     <string name="inaccurate_point_discarded">Pontatlan pozíció eldobva</string>
@@ -348,7 +348,7 @@
     <string name="sftp_validate_test_upload">Host-kulcs hitelesítése és tesztfeltöltés</string>
     <string name="sftp_validate_accept_host_key">Elfogadja ezt a host-kulcsot?</string>
     <string name="txt_timestamp_epoch">Időbélyeg (epoch)</string>
-    <string name="txt_starttimestamp_epoch">Kezdő időbélyeg (epocha)</string>
+    <string name="txt_starttimestamp_epoch">Kezdő időbélyeg (epoch)</string>
     <string name="txt_battery">Akkumulátor</string>
     <string name="customurl_http_body">HTTP-törzs</string>
     <string name="customurl_http_headers">HTTP-fejlécek</string>
@@ -380,7 +380,7 @@
     <string name="view_annotation">Megjegyzések</string>
     <string name="annotation_edit_button_color">Gomb színe</string>
     <string name="annotation_edit_button_label">Megjegyzésgomb szerkesztése</string>
-    <string name="retry_get_best_possible_accuracy_title">Legjobb pontosság egy időtartamon belül</string>
+    <string name="retry_get_best_possible_accuracy_title">Legpontosabb pont kiválasztása időkorláton belül</string>
     <string name="retry_get_best_possible_accuracy_summary">Első megfelelő pont rögzítése helyett az alkalmazás a pontosítási időkorlát végéig próbálkozik, és a legpontosabb pontot választja. Ez tovább tart, de növeli a pontosabb helyadatok esélyét.</string>
     <string name="txt_speed_kph">Sebesség (km/h):</string>
     <string name="prompt_for_details_when_logging_starts">Részletek kérése a rögzítés indításakor</string>
@@ -414,7 +414,7 @@
     <string name="log_dawarich_filepath">Pufferfájl elérési útja</string>
     <string name="log_dawarich_filepath_summary">Puffer tartós tárolására szolgáló fájl elérési útja</string>
     <string name="log_dawarich_apikey">Dawarich API-kulcs</string>
-    <string name="app_name_debug">GPSLogger fejlesztő</string>
+    <string name="app_name_debug">GPSLogger DEV</string>
     <string name="dawarich_bulk_min_title">Kötegelt feltöltéshez a minimális pontok száma</string>
     <string name="dawarich_bulk_min_summary">Kötegelt feltöltéshez szükséges helyadatpontok minimális száma (a küldés csak e szám elérésekor indul)</string>
     <string name="dawarich_bulk_max_title">Kötegelt feltöltéshez a maximális pontok száma</string>
