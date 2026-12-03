@@ -1,3 +1,5 @@
 * Stabilita/vylepšenia pre dawarich logger
 * Možnosť pridať súbor reťazca certifikátov
 * Oprava chyby: únik z pamäte ak je aktívne 'gps on' medzi opravami
+* Oprava chýb: tep neberie do úvahy filter pre vzdialenosť
+* Oprava chýb: jeden pokus o zistenie tepu

@@ -1,7 +1,7 @@
-* HTTP-fájlfeltöltési cél (egyéni URL-naplózótól függetlenül)
-* Jelentős mozgás intervallum beállítás; kényszeríti a naplózást, ha egy bizonyos idő eltelt 
+* HTTP-fájlfeltöltési cél (egyéni URL-rögzítéstől függetlenül)
+* Életjel időközének beállítása jelentős mozgás hiányában; a megadott idő elteltével rögzítést kezdeményez 
 * Naplózás a Dawarich-ba
-* Hibajav – ugyanazon fájlban lévő GPX útvonal szegmensek nem jöttek létre megfelelően
-* Hibajav – pontatlan passzív helyszínek kerültek rögzítésre
-* Hibajav – ne indítson új fájlt, ha már a naplózás folyamatban
+* Hibajavítás – ugyanazon fájlban lévő GPX-nyomvonalszakaszok nem jöttek létre megfelelően
+* Hibajavítás – pontatlan passzív helyszínek kerültek rögzítésre
+* Hibajavítás – ne indítson új fájlt, ha már a naplózás folyamatban
 * Automatikus küldés kötegméret, késleltetési beállítások
