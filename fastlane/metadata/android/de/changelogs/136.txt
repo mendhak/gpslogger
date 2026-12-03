@@ -1,5 +1,5 @@
 * HTTP-Ziel für Datei-Uploads (unabhängig vom normalen Custom-URL-Logger)
-* Einstellung des Intervalls für signifikante Herzschlagbewegungen; erzwingt Protokollierung, wenn eine bestimmte Zeit verstrichen ist
+* Einstellung für das Heartbeat-Intervall bei signifikanter Bewegung; erzwingt Protokollierung, wenn eine bestimmte Zeit verstrichen ist
 * Anmeldung bei Dawarich
 * Bugfix: GPX-Track-Segmente in derselben Datei wurden nicht korrekt erstellt
 * Bugfix: es wurden ungenaue passive Standorte erfasst
