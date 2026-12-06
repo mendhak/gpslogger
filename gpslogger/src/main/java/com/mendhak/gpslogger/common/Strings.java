@@ -485,6 +485,12 @@ public class Strings {
         double minfloat = (decimaldegrees-deg)*60;
         double min = Math.round(minfloat*10000.0)/10000.0;
 
+        // After rounding, the minutes might become 60.
+        if (min==60) {
+            deg++;
+            min=0;
+        }
+
         return ("" + deg + "° " + min + "' " + cardinality);
     }
 
