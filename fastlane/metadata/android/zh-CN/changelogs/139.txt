@@ -1,0 +1,5 @@
+提升 dawarich 记录器（logger）的稳定性/进行相关改进
+支持添加证书链文件（certificate chain file）
+错误修复：修复在两次定位之间开启 'gps on' 时的内存泄漏问题
+错误修复：心跳（heartbeat）现在将忽略距离过滤器（distance filter）
+错误修复：心跳将只会尝试一次
