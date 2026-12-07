@@ -434,4 +434,5 @@
     <string name="fused_quality_balanced">平衡（默认）</string>
     <string name="fused_quality_high_accuracy">高精度（功耗较高）</string>
     <string name="fused_quality_summary">调整功耗与精度的平衡倾向</string>
+    <string name="customurl_upload_custom_cert">上传自定义证书</string>
 </resources>
