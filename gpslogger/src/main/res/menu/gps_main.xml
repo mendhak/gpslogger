@@ -7,6 +7,8 @@
     <item android:id="@+id/mnuOnePoint" android:title="@string/menu_onepoint" android:icon="@drawable/singlepoint" app:showAsAction="always" />
 
 
+    <item android:id="@+id/mnuTimer" android:title="@string/menu_autostop_timer" android:icon="@drawable/timer" app:showAsAction="always" />
+
     <item android:id="@+id/mnuUpload" android:title="@string/menu_upload" android:icon="@drawable/upload" app:showAsAction="always">
         <menu>
             <item android:id="@+id/mnuAutoSendNow" android:title="@string/menu_autosend_now" />

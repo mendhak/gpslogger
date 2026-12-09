@@ -41,6 +41,18 @@ public class CommandEvents {
     }
 
     /**
+     * The stop timer of the running session was changed by the user. The new request is in the preferences.
+     */
+    public static class ApplyAutoStopRequest {
+    }
+
+    /**
+     * The automatic stop alarm went off. Sent to the logging service if it is running.
+     */
+    public static class AutoStopAlarm {
+    }
+
+    /**
      * Requests to get status of Logger
      */
     public static class GetStatus {

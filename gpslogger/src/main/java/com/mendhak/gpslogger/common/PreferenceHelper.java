@@ -487,6 +487,61 @@ public class PreferenceHelper {
         return prefs.getBoolean(PreferenceNames.START_LOGGING_ON_BOOTUP, false);
     }
 
+    /**
+     * Whether to ask "how long?" each time logging is started from the app. The answer applies to that
+     * one logging session only, nothing about it is remembered.
+     */
+    @ProfilePreference(name= PreferenceNames.AUTO_STOP_ASK)
+    public boolean shouldAskHowLongWhenStarting() {
+        return prefs.getBoolean(PreferenceNames.AUTO_STOP_ASK, false);
+    }
+
+    /**
+     * A one-time request to stop the next logging session automatically, either after some minutes or at a time
+     * of day (HH:mm), whichever comes first. It is used up by the next start, or ignored if it is stale.
+     * Not a setting: not part of a profile and never applied to more than one session.
+     */
+    public void setNextAutoStopRequest(int minutes, String timeOfDay) {
+        prefs.edit()
+                .putInt(PreferenceNames.AUTO_STOP_NEXT_MINUTES, minutes)
+                .putString(PreferenceNames.AUTO_STOP_NEXT_AT, timeOfDay == null ? "" : timeOfDay)
+                .putLong(PreferenceNames.AUTO_STOP_NEXT_REQUESTED_AT, System.currentTimeMillis())
+                .apply();
+    }
+
+    public int getNextAutoStopMinutes() {
+        return prefs.getInt(PreferenceNames.AUTO_STOP_NEXT_MINUTES, 0);
+    }
+
+    public String getNextAutoStopAt() {
+        return prefs.getString(PreferenceNames.AUTO_STOP_NEXT_AT, "");
+    }
+
+    public long getNextAutoStopRequestedAt() {
+        return prefs.getLong(PreferenceNames.AUTO_STOP_NEXT_REQUESTED_AT, 0);
+    }
+
+    public void clearNextAutoStopRequest() {
+        prefs.edit()
+                .remove(PreferenceNames.AUTO_STOP_NEXT_MINUTES)
+                .remove(PreferenceNames.AUTO_STOP_NEXT_AT)
+                .remove(PreferenceNames.AUTO_STOP_NEXT_REQUESTED_AT)
+                .apply();
+    }
+
+    /**
+     * The moment, in milliseconds since the epoch, at which the current logging session must stop.
+     * 0 means there is no deadline. This is stored rather than kept in memory so that it survives the
+     * service being killed and restarted by the system. Not part of a profile.
+     */
+    public long getAutoStopDeadline() {
+        return prefs.getLong(PreferenceNames.AUTO_STOP_DEADLINE, 0);
+    }
+
+    public void setAutoStopDeadline(long deadlineMs) {
+        prefs.edit().putLong(PreferenceNames.AUTO_STOP_DEADLINE, deadlineMs).apply();
+    }
+
 
     /**
      * Which navigation item the user selected

@@ -92,6 +92,7 @@ import com.mendhak.gpslogger.common.slf4j.SessionLogcatAppender;
 import com.mendhak.gpslogger.loggers.Files;
 import com.mendhak.gpslogger.senders.FileSender;
 import com.mendhak.gpslogger.senders.FileSenderFactory;
+import com.mendhak.gpslogger.ui.AutoStopDialog;
 import com.mendhak.gpslogger.ui.Dialogs;
 import com.mendhak.gpslogger.ui.components.GpsLoggerDrawerItem;
 import com.mendhak.gpslogger.ui.fragments.display.AnnotationViewFragment;
@@ -419,6 +420,11 @@ public class GpsMainActivity extends AppCompatActivity
                 startActivity(Intent.createChooser(intent, getString(R.string.sharing_via)));
             }
             return true;
+        }
+
+        if(dialogTag.equalsIgnoreCase("shouldpromptbeforelogging") && which != BUTTON_POSITIVE){
+            // The start was cancelled, so a stop timer chosen for it must not carry over to a later start.
+            preferenceHelper.clearNextAutoStopRequest();
         }
 
         if(dialogTag.equalsIgnoreCase("shouldpromptbeforelogging") && which == BUTTON_POSITIVE){
@@ -1165,6 +1171,42 @@ public class GpsMainActivity extends AppCompatActivity
         }
     }
 
+    /**
+     * Changes the automatic stop timer of the running logging session. Counts from now.
+     */
+    private void changeStopTimer() {
+        if (!session.isStarted()) {
+            return;
+        }
+
+        long deadline = preferenceHelper.getAutoStopDeadline();
+        String title;
+        if (deadline > 0) {
+            int flags = android.text.format.DateUtils.FORMAT_SHOW_TIME;
+            if (!android.text.format.DateUtils.isToday(deadline)) {
+                flags |= android.text.format.DateUtils.FORMAT_SHOW_WEEKDAY | android.text.format.DateUtils.FORMAT_ABBREV_WEEKDAY;
+            }
+            title = getString(R.string.autostop_change_title_set,
+                    android.text.format.DateUtils.formatDateTime(this, deadline, flags));
+        } else {
+            title = getString(R.string.autostop_change_title_none);
+        }
+
+        AutoStopDialog.show(this, title, new AutoStopDialog.Listener() {
+            @Override
+            public void onChosen(int minutes, String timeOfDay) {
+                // Even "no limit" is a request here: it replaces the timer that is running.
+                preferenceHelper.setNextAutoStopRequest(minutes, timeOfDay);
+                EventBus.getDefault().post(new CommandEvents.ApplyAutoStopRequest());
+            }
+
+            @Override
+            public void onDismissed() {
+                // Nothing to change.
+            }
+        });
+    }
+
     private void enableDisableMenuItems() {
 
         onWaitingForLocation(session.isWaitingForLocation());
@@ -1173,11 +1215,17 @@ public class GpsMainActivity extends AppCompatActivity
         Toolbar toolbar = (Toolbar)findViewById(R.id.toolbarBottom);
         MenuItem mnuAnnotate = toolbar.getMenu().findItem(R.id.mnuAnnotate);
         MenuItem mnuOnePoint = toolbar.getMenu().findItem(R.id.mnuOnePoint);
+        MenuItem mnuTimer = toolbar.getMenu().findItem(R.id.mnuTimer);
         MenuItem mnuAutoSendNow = toolbar.getMenu().findItem(R.id.mnuAutoSendNow);
 
         if (mnuOnePoint != null) {
             mnuOnePoint.setEnabled(!session.isStarted());
             mnuOnePoint.setIcon((session.isStarted() ? R.drawable.singlepoint_disabled : R.drawable.singlepoint));
+        }
+
+        if (mnuTimer != null) {
+            // The timer belongs to a logging session, so there is nothing to change before one starts.
+            mnuTimer.setEnabled(session.isStarted());
         }
 
         if (mnuAutoSendNow != null) {
@@ -1219,6 +1267,9 @@ public class GpsMainActivity extends AppCompatActivity
                 return true;
             case R.id.mnuOnePoint:
                 logSinglePoint();
+                return true;
+            case R.id.mnuTimer:
+                changeStopTimer();
                 return true;
             case R.id.mnuShare:
                 share();

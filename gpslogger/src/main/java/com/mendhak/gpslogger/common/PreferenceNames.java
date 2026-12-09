@@ -32,6 +32,11 @@ public  class PreferenceNames {
     public static final String PASSIVE_FILTER_INTERVAL = "passive_filter_interval";
     public static final String START_LOGGING_ON_APP_LAUNCH = "startonapplaunch";
     public static final String STOP_LOGGING_ON_APP_LAUNCH = "stoponapplaunch";
+    public static final String AUTO_STOP_ASK = "autostop_ask";
+    public static final String AUTO_STOP_NEXT_MINUTES = "autostop_next_minutes";
+    public static final String AUTO_STOP_NEXT_AT = "autostop_next_at";
+    public static final String AUTO_STOP_NEXT_REQUESTED_AT = "autostop_next_requested_at";
+    public static final String AUTO_STOP_DEADLINE = "autostop_deadline";
     public static final String START_LOGGING_ON_BOOTUP = "startonbootup";
     public static final String LOG_TO_KML = "log_kml";
     public static final String LOG_TO_GPX = "log_gpx";
