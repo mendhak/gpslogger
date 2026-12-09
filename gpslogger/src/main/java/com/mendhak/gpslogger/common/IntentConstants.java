@@ -35,6 +35,8 @@ public class IntentConstants {
     public static final String GPS_ON_BETWEEN_FIX = "setkeepbetweenfix";
     public static final String RETRY_TIME = "setretrytime";
     public static final String ABSOLUTE_TIMEOUT = "setabsolutetimeout";
+    public static final String AUTO_STOP_MINUTES = "setautostopminutes";
+    public static final String AUTO_STOP_AT = "setautostopat";
     public static final String PASSIVE_FILTER_INTERVAL = "passivefilterinterval";
     public static final String LOG_ONCE = "logonce";
     public static final String SWITCH_PROFILE = "switchprofile";

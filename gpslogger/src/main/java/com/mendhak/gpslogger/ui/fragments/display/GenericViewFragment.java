@@ -35,6 +35,7 @@ import com.mendhak.gpslogger.common.events.ServiceEvents;
 import com.mendhak.gpslogger.common.slf4j.Logs;
 import com.mendhak.gpslogger.loggers.Files;
 import com.mendhak.gpslogger.senders.FileSenderFactory;
+import com.mendhak.gpslogger.ui.AutoStopDialog;
 import com.mendhak.gpslogger.ui.Dialogs;
 import de.greenrobot.event.EventBus;
 import eltos.simpledialogfragment.form.FormElement;
@@ -107,6 +108,40 @@ public abstract class GenericViewFragment extends Fragment {
             Dialogs.alert(getString(R.string.error),getString(R.string.pref_logging_file_no_permissions) + "<br />" + preferenceHelper.getGpsLoggerFolder(), getActivity());
             return;
         }
+
+        if (preferenceHelper.shouldAskHowLongWhenStarting()) {
+            showHowLongDialog();
+            return;
+        }
+
+        continueRequestToggleLogging();
+    }
+
+    /**
+     * Offers to stop this logging session automatically. The choice is for this one session only.
+     * Skipping the question (back, or tapping outside) starts logging with no limit.
+     */
+    private void showHowLongDialog() {
+        AutoStopDialog.show(getActivity(), getString(R.string.autostop_ask_dialog_title), new AutoStopDialog.Listener() {
+            @Override
+            public void onChosen(int minutes, String timeOfDay) {
+                if (minutes > 0 || !timeOfDay.isEmpty()) {
+                    preferenceHelper.setNextAutoStopRequest(minutes, timeOfDay);
+                } else {
+                    preferenceHelper.clearNextAutoStopRequest();
+                }
+                continueRequestToggleLogging();
+            }
+
+            @Override
+            public void onDismissed() {
+                preferenceHelper.clearNextAutoStopRequest();
+                continueRequestToggleLogging();
+            }
+        });
+    }
+
+    private void continueRequestToggleLogging() {
 
         ArrayList<FormElement> formElements = new ArrayList<>();
 

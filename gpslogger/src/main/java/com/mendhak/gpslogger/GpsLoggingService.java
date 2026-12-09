@@ -76,6 +76,7 @@ public class GpsLoggingService extends Service  {
     // Helpers and managers
     // ---------------------------------------------------
     private PreferenceHelper preferenceHelper = PreferenceHelper.getInstance();
+    private boolean autoStopNotificationPending = false;
     private Session session = Session.getInstance();
     protected LocationManager gpsLocationManager;
     private LocationManager passiveLocationManager;
@@ -165,6 +166,10 @@ public class GpsLoggingService extends Service  {
         LOG.warn(SessionLogcatAppender.MARKER_INTERNAL, "GpsLoggingService is being destroyed by Android OS.");
         unregisterEventBus();
         removeNotification();
+        if (autoStopNotificationPending) {
+            showAutoStopNotification();
+            autoStopNotificationPending = false;
+        }
         super.onDestroy();
 
         if(session.isStarted()){
@@ -200,6 +205,22 @@ public class GpsLoggingService extends Service  {
                 }
 
                 boolean needToStartGpsManager = false;
+
+                // A stop timer sent along with the intent is for one logging session only. It is applied before
+                // any start command in the same intent, so that "start" together with "stop in 60 minutes" works.
+                // If logging is already running, it applies to the running session, counting from now.
+                if (bundle.get(IntentConstants.AUTO_STOP_MINUTES) != null || bundle.get(IntentConstants.AUTO_STOP_AT) != null) {
+                    int autoStopMinutes = bundle.get(IntentConstants.AUTO_STOP_MINUTES) != null
+                            ? bundle.getInt(IntentConstants.AUTO_STOP_MINUTES) : 0;
+                    String autoStopAt = bundle.getString(IntentConstants.AUTO_STOP_AT);
+                    autoStopAt = AutoStop.parseTimeOfDay(autoStopAt) == null ? "" : autoStopAt.trim();
+                    LOG.debug("Intent received - Stop timer: " + autoStopMinutes + " minutes, at '" + autoStopAt + "'");
+                    preferenceHelper.setNextAutoStopRequest(autoStopMinutes, autoStopAt);
+                    if (session.isStarted() && !session.isSinglePointMode()) {
+                        applyAutoStopRequest(System.currentTimeMillis());
+                        showNotification();
+                    }
+                }
 
                 if (bundle.getBoolean(IntentConstants.IMMEDIATE_START)) {
                     LOG.info("Intent received - Start Logging Now");
@@ -403,6 +424,157 @@ public class GpsLoggingService extends Service  {
     }
 
 
+    /**
+     * Called when logging starts.
+     *
+     * If the user has configured an automatic stop (after some minutes, or at a time of day), the deadline is
+     * worked out here and an alarm is set for it. The deadline is kept in preferences, so that if the system
+     * kills and restarts this service the logging session does not get a fresh deadline and run past it.
+     *
+     * @return false if logging should not continue because the deadline has already passed. In that case
+     * logging has been stopped.
+     */
+    private boolean prepareAutoStop() {
+        long now = System.currentTimeMillis();
+        long existingDeadline = preferenceHelper.getAutoStopDeadline();
+
+        if (session.isStarted() && existingDeadline > 0) {
+            // Already logging: the service is recovering from being killed, or was asked to start twice.
+            // Never move the deadline further away.
+            if (AutoStop.isExpired(existingDeadline, now)) {
+                LOG.warn("Automatic stop time passed while the service was not running. Stopping instead of resuming.");
+                autoStopNow();
+                return false;
+            }
+            setAutoStopAlarm(existingDeadline);
+            return true;
+        }
+
+        if (session.isSinglePointMode()) {
+            // Taking a single point does not use a stop timer. Don't let a request wait for the next start.
+            preferenceHelper.clearNextAutoStopRequest();
+            return true;
+        }
+
+        applyAutoStopRequest(now);
+        return true;
+    }
+
+    /**
+     * Works out the deadline from the one-time stop request, if there is a fresh one, and uses the request up.
+     * Remembers the deadline and sets the alarm for it. With no request there is no deadline.
+     */
+    private void applyAutoStopRequest(long now) {
+        long deadline = 0;
+        if (AutoStop.isRequestFresh(preferenceHelper.getNextAutoStopRequestedAt(), now)) {
+            deadline = AutoStop.computeDeadline(now, preferenceHelper.getNextAutoStopMinutes(),
+                    preferenceHelper.getNextAutoStopAt(), java.util.TimeZone.getDefault());
+        }
+        preferenceHelper.clearNextAutoStopRequest();
+        preferenceHelper.setAutoStopDeadline(deadline);
+
+        if (deadline > 0) {
+            LOG.info("Logging will stop automatically at " + new Date(deadline));
+            setAutoStopAlarm(deadline);
+        } else {
+            LOG.debug("No automatic stop is set");
+            cancelAutoStopAlarm();
+        }
+    }
+
+    /**
+     * The user changed the stop timer of the running session. It counts from now.
+     */
+    @EventBusHook
+    public void onEvent(CommandEvents.ApplyAutoStopRequest applyRequest) {
+        if (!session.isStarted() || session.isSinglePointMode()) {
+            preferenceHelper.clearNextAutoStopRequest();
+            return;
+        }
+        applyAutoStopRequest(System.currentTimeMillis());
+        showNotification();
+    }
+
+    private PendingIntent getAutoStopPendingIntent() {
+        Intent intent = new Intent(this, AutoStopReceiver.class);
+        return PendingIntent.getBroadcast(this, 1, intent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+    }
+
+    private void setAutoStopAlarm(long deadlineMs) {
+        AlarmManager am = (AlarmManager) getSystemService(ALARM_SERVICE);
+        PendingIntent pi = getAutoStopPendingIntent();
+        am.cancel(pi);
+
+        if (AlarmManagerCompat.canScheduleExactAlarms(am)) {
+            AlarmManagerCompat.setExactAndAllowWhileIdle(am, AlarmManager.RTC_WAKEUP, deadlineMs, pi);
+        } else {
+            AlarmManagerCompat.setAndAllowWhileIdle(am, AlarmManager.RTC_WAKEUP, deadlineMs, pi);
+        }
+        LOG.debug("Automatic stop alarm has been set");
+    }
+
+    private void cancelAutoStopAlarm() {
+        AlarmManager am = (AlarmManager) getSystemService(ALARM_SERVICE);
+        am.cancel(getAutoStopPendingIntent());
+    }
+
+    private void clearAutoStop() {
+        preferenceHelper.setAutoStopDeadline(0);
+        preferenceHelper.clearNextAutoStopRequest();
+        cancelAutoStopAlarm();
+    }
+
+    /**
+     * The automatic stop alarm went off.
+     */
+    @EventBusHook
+    public void onEvent(CommandEvents.AutoStopAlarm autoStopAlarm) {
+        long deadline = preferenceHelper.getAutoStopDeadline();
+
+        if (!session.isStarted() || deadline <= 0) {
+            LOG.debug("Automatic stop alarm received but nothing is being logged.");
+            clearAutoStop();
+            return;
+        }
+
+        if (AutoStop.isExpired(deadline, System.currentTimeMillis())) {
+            autoStopNow();
+        } else {
+            // Went off early, for example because the clock was changed. Try again at the real time.
+            setAutoStopAlarm(deadline);
+        }
+    }
+
+    /**
+     * Stops logging because the automatic stop time was reached, and tells the user.
+     */
+    private void autoStopNow() {
+        LOG.info("Automatic stop time reached. Stopping logging.");
+        stopLogging();
+        showAutoStopNotification();
+        // stopLogging() asks the service to stop itself. If nothing is bound to it (for example the screen is
+        // off), onDestroy() soon cancels every notification, including this one. onDestroy() posts it again.
+        autoStopNotificationPending = true;
+    }
+
+    private void showAutoStopNotification() {
+        Intent contentIntent = new Intent(this, GpsMainActivity.class);
+        PendingIntent pending = PendingIntent.getActivity(this, 0, contentIntent,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+
+        NotificationCompat.Builder builder = new NotificationCompat.Builder(getApplicationContext(), NotificationChannelNames.GPSLOGGER_DEFAULT)
+                .setSmallIcon(R.drawable.notification)
+                .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+                .setCategory(NotificationCompat.CATEGORY_STATUS)
+                .setContentTitle(getString(R.string.autostop_notification_title))
+                .setContentText(getString(R.string.autostop_notification_text))
+                .setAutoCancel(true)
+                .setContentIntent(pending);
+
+        NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+        nm.notify(NotificationChannelNames.GPSLOGGER_AUTOSTOP_NOTIFICATION_ID, builder.build());
+    }
+
     public void logOnce() {
         session.setSinglePointMode(true);
 
@@ -459,6 +631,13 @@ public class GpsLoggingService extends Service  {
      */
     protected void startLogging() {
         LOG.debug(".");
+
+        if (!prepareAutoStop()) {
+            // The automatic stop time has already passed, logging was stopped instead of resumed.
+            return;
+        }
+
+        autoStopNotificationPending = false;
         session.setAddNewTrackSegment(true);
 
 
@@ -594,6 +773,7 @@ public class GpsLoggingService extends Service  {
             new DawarichManager(preferenceHelper).uploadQueue();
         }
         cancelAlarm();
+        clearAutoStop();
         session.setCurrentLocationInfo(null);
         session.setSinglePointMode(false);
         stopForeground(true);
@@ -683,6 +863,18 @@ public class GpsLoggingService extends Service  {
                 nfc.addAction(R.drawable.annotate2, getString(R.string.menu_annotate), piAnnotate)
                         .addAction(android.R.drawable.ic_menu_close_clear_cancel, getString(R.string.shortcut_stop), piStop);
             }
+        }
+
+        long autoStopDeadline = preferenceHelper.getAutoStopDeadline();
+        if (autoStopDeadline > 0 && session.isStarted()) {
+            // Show the weekday as well when it is not today, so "Stops at 08:00" can't be mistaken for today.
+            int dateFlags = android.text.format.DateUtils.FORMAT_SHOW_TIME;
+            if (!android.text.format.DateUtils.isToday(autoStopDeadline)) {
+                dateFlags |= android.text.format.DateUtils.FORMAT_SHOW_WEEKDAY | android.text.format.DateUtils.FORMAT_ABBREV_WEEKDAY;
+            }
+            contentText = android.text.TextUtils.concat(contentText, "  ",
+                    getString(R.string.autostop_notification_stops_at,
+                            android.text.format.DateUtils.formatDateTime(this, autoStopDeadline, dateFlags)));
         }
 
         nfc.setContentTitle(contentTitle);
@@ -938,26 +1130,30 @@ public class GpsLoggingService extends Service  {
     @SuppressWarnings("ResourceType")
     private void stopGpsManager() {
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && fusedLocationManager != null){
+        // The location managers only exist once startGpsManager has run in this process. If logging is
+        // stopped before that (for example right after the service was restarted), there is nothing to remove.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && fusedLocationManager != null && fusedLocationlistener != null){
             LOG.debug("Removing fusedLocationManager updates");
             fusedLocationManager.removeUpdates(fusedLocationlistener);
         }
 
-        if (networkLocationListener != null) {
+        if (networkLocationManager != null && networkLocationListener != null) {
             LOG.debug("Removing networkLocationManager updates");
             networkLocationManager.removeUpdates(networkLocationListener);
         }
 
-        if (gpsLocationListener != null) {
+        if (gpsLocationManager != null && gpsLocationListener != null) {
             LOG.debug("Removing gpsLocationManager updates");
             gpsLocationManager.removeUpdates(gpsLocationListener);
         }
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N && gnssStatusCallback != null) {
-            gpsLocationManager.unregisterGnssStatusCallback(gnssStatusCallback);
-        }
-        else {
-            gpsLocationManager.removeGpsStatusListener(gpsLocationListener);
+        if (gpsLocationManager != null) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N && gnssStatusCallback != null) {
+                gpsLocationManager.unregisterGnssStatusCallback(gnssStatusCallback);
+            }
+            else if (gpsLocationListener != null) {
+                gpsLocationManager.removeGpsStatusListener(gpsLocationListener);
+            }
         }
 
         session.setWaitingForLocation(false);
@@ -1047,6 +1243,12 @@ public class GpsLoggingService extends Service  {
         if (!session.isStarted()) {
             LOG.debug("onLocationChanged called, but session.isStarted is false");
             stopLogging();
+            return;
+        }
+
+        if (AutoStop.isExpired(preferenceHelper.getAutoStopDeadline(), System.currentTimeMillis())) {
+            // Safety net in case the alarm was delayed or lost.
+            autoStopNow();
             return;
         }
 

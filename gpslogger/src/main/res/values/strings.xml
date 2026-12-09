@@ -175,6 +175,25 @@
     <string name="startonbootup_summary">Launch app and start logging when phone starts</string>
     <string name="startonapplaunch_title">Start on app launch</string>
     <string name="startonapplaunch_summary">Start logging when the app is launched</string>
+    <string name="autostop_ask_title">Ask how long when starting</string>
+    <string name="autostop_ask_summary">When you tap Start, offer to stop logging by itself after a while or at a set time. It applies to that one session only, and you can skip it</string>
+    <string name="menu_autostop_timer">Stop timer</string>
+    <string name="autostop_change_title_set">Stops at %1$s. Change it?</string>
+    <string name="autostop_change_title_none">No stop timer. Set one?</string>
+    <string name="autostop_ask_dialog_title">Stop logging automatically?</string>
+    <string name="autostop_choice_none">No limit</string>
+    <string name="autostop_choice_30">30 minutes</string>
+    <string name="autostop_choice_60">1 hour</string>
+    <string name="autostop_choice_120">2 hours</string>
+    <string name="autostop_choice_180">3 hours</string>
+    <string name="autostop_choice_360">6 hours</string>
+    <string name="autostop_choice_720">12 hours</string>
+    <string name="autostop_choice_1440">24 hours</string>
+    <string name="autostop_choice_2880">48 hours</string>
+    <string name="autostop_choice_until">Until a time…</string>
+    <string name="autostop_notification_stops_at">Stops at %1$s</string>
+    <string name="autostop_notification_title">Logging stopped</string>
+    <string name="autostop_notification_text">The automatic stop time was reached.</string>
 
     <string name="autoemail_title">Email</string>
 

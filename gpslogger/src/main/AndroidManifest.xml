@@ -165,6 +165,7 @@
             </intent-filter>
         </receiver>
         <receiver android:name=".senders.AlarmReceiver" />
+        <receiver android:name=".AutoStopReceiver" android:exported="false" />
 
         <receiver android:name=".MyPackageUpgradeReceiver"
             android:exported="true">

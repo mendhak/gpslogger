@@ -100,4 +100,31 @@
         <item>QUALITY_HIGH_ACCURACY</item>
     </string-array>
 
+    <string-array name="autostop_choice_entries">
+        <item>@string/autostop_choice_none</item>
+        <item>@string/autostop_choice_30</item>
+        <item>@string/autostop_choice_60</item>
+        <item>@string/autostop_choice_120</item>
+        <item>@string/autostop_choice_180</item>
+        <item>@string/autostop_choice_360</item>
+        <item>@string/autostop_choice_720</item>
+        <item>@string/autostop_choice_1440</item>
+        <item>@string/autostop_choice_2880</item>
+        <item>@string/autostop_choice_until</item>
+    </string-array>
+
+    <!-- Minutes for each choice above. 0 = no limit, -1 = ask for a time of day -->
+    <integer-array name="autostop_choice_minutes">
+        <item>0</item>
+        <item>30</item>
+        <item>60</item>
+        <item>120</item>
+        <item>180</item>
+        <item>360</item>
+        <item>720</item>
+        <item>1440</item>
+        <item>2880</item>
+        <item>-1</item>
+    </integer-array>
+
 </resources>

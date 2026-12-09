@@ -41,6 +41,8 @@ To invoke it from your own Android code:
 > `setkeepbetweenfix` - (true/false) Sets preference whether to keep GPS on between fixes  
 > `setretrytime` - (number) Sets preference for duration to match accuracy  
 > `setabsolutetimeout` - (number) Sets preference for absolute timeout  
+> `setautostopminutes` - (number) Stop logging automatically this many minutes from now. Applies to one logging session only: to the session that is running, or to the next one started. Send it together with `immediatestart` to log for a limited time  
+> `setautostopat` - (text) Stop logging automatically at this time of day, formatted HH:mm (the next time it is that time). Applies to one logging session only. If you send both, whichever comes first applies  
 > `setprefercelltower` - (true/false) Enables GPS or Network (cell tower) listeners (legacy, use the below ones)  
 > `setloggpsprovider` - (true/false) Enable or disable GPS/satellite location logging  
 > `setlognetworkprovider` - (true/false) Enable or disable Network (cell tower/Wi-Fi) location logging  
