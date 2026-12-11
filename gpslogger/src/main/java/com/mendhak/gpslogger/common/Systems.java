@@ -336,29 +336,36 @@ public class Systems {
     }
 
     /**
-     * @param requiresNetwork when false, the work runs without a network constraint so a local or
-     *                        private custom URL can be reached without internet access
+     * @param requiresNetwork when true, the work waits for a validated internet connection.
+     *                        When false, it does not, so a private custom URL can use a local
+     *                        link that has no internet access. Send-on-Wi-Fi-only still waits
+     *                        for Wi-Fi in either case, without adding an internet check to the
+     *                        private URL.
      * @param existingWorkPolicy how WorkManager treats an already enqueued request with the same tag
      */
     public static void startWorkManagerRequest(Class workerClass, HashMap<String, Object> dataMap, String tag, boolean requiresNetwork, ExistingWorkPolicy existingWorkPolicy) {
         androidx.work.Data data = new Data.Builder().putAll(dataMap).build();
 
         Constraints.Builder constraintsBuilder = new Constraints.Builder();
+        boolean wifiOnly = PreferenceHelper.getInstance().shouldAutoSendOnWifiOnly();
 
-        if (requiresNetwork) {
+        if (requiresNetwork || wifiOnly) {
             NetworkRequest.Builder builder = new NetworkRequest.Builder();
-            builder.addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET);
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                builder.addCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED);
+            if (requiresNetwork) {
+                builder.addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET);
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                    builder.addCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED);
+                }
             }
-            if (PreferenceHelper.getInstance().shouldAutoSendOnWifiOnly()) {
+            if (wifiOnly) {
                 builder.addTransportType(NetworkCapabilities.TRANSPORT_WIFI);
             }
+            NetworkType networkType = wifiOnly ? NetworkType.UNMETERED : NetworkType.CONNECTED;
             NetworkRequest networkRequest = builder.build();
 
             constraintsBuilder
-                    .setRequiredNetworkRequest(networkRequest, PreferenceHelper.getInstance().shouldAutoSendOnWifiOnly() ? NetworkType.UNMETERED : NetworkType.CONNECTED)
-                    .setRequiredNetworkType(PreferenceHelper.getInstance().shouldAutoSendOnWifiOnly() ? NetworkType.UNMETERED : NetworkType.CONNECTED);
+                    .setRequiredNetworkRequest(networkRequest, networkType)
+                    .setRequiredNetworkType(networkType);
         }
 
         OneTimeWorkRequest workRequest = new OneTimeWorkRequest
