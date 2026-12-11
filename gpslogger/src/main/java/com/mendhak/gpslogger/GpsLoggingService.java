@@ -32,10 +32,12 @@ import android.hardware.TriggerEventListener;
 import android.location.GnssStatus;
 import android.location.Location;
 import android.location.LocationManager;
+import android.location.LocationRequest;
 import android.os.*;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
 import androidx.core.app.AlarmManagerCompat;
 import androidx.core.app.NotificationCompat;
 import androidx.core.app.TaskStackBuilder;
@@ -51,6 +53,7 @@ import com.mendhak.gpslogger.loggers.FileLoggerFactory;
 import com.mendhak.gpslogger.loggers.Files;
 import com.mendhak.gpslogger.loggers.nmea.NmeaFileLogger;
 import com.mendhak.gpslogger.senders.AlarmReceiver;
+import com.mendhak.gpslogger.senders.dawarich.DawarichManager;
 import com.mendhak.gpslogger.senders.FileSenderFactory;
 import de.greenrobot.event.EventBus;
 import org.slf4j.Logger;
@@ -76,10 +79,12 @@ public class GpsLoggingService extends Service  {
     private Session session = Session.getInstance();
     protected LocationManager gpsLocationManager;
     private LocationManager passiveLocationManager;
-    private LocationManager towerLocationManager;
+    private LocationManager networkLocationManager;
+    private LocationManager fusedLocationManager;
+    private GeneralLocationListener fusedLocationlistener;
     private GeneralLocationListener gpsLocationListener;
     private GnssStatus.Callback gnssStatusCallback;
-    private GeneralLocationListener towerLocationListener;
+    private GeneralLocationListener networkLocationListener;
     private GeneralLocationListener passiveLocationListener;
     private NmeaLocationListener nmeaLocationListener;
     private Intent alarmIntent;
@@ -143,7 +148,7 @@ public class GpsLoggingService extends Service  {
             LOG.error("Could not start GPSLoggingService in foreground. ", ex);
         }
 
-        if(session.isStarted() && gpsLocationListener == null && towerLocationListener == null && passiveLocationListener == null) {
+        if(session.isStarted() && gpsLocationListener == null && networkLocationListener == null && passiveLocationListener == null && fusedLocationlistener == null) {
             if(Systems.hasUserGrantedAllNecessaryPermissions(this)){
                 LOG.warn("App might be recovering from an unexpected stop.  Starting logging again.");
                 startLogging();
@@ -233,6 +238,46 @@ public class GpsLoggingService extends Service  {
                     needToStartGpsManager = session.isStarted();
                 }
 
+                if (bundle.getString(IntentConstants.SET_DAWARICH_MOTION) != null) {
+                    String motion = bundle.getString(IntentConstants.SET_DAWARICH_MOTION);
+                    LOG.info("Intent received - Set Dawarich motion: " + motion);
+                    preferenceHelper.setDawarichMotion(motion);
+                }
+
+                if (bundle.getString(IntentConstants.SET_DAWARICH_ACTIVITY) != null) {
+                    String activity = bundle.getString(IntentConstants.SET_DAWARICH_ACTIVITY);
+                    LOG.info("Intent received - Set Dawarich activity: " + activity);
+                    preferenceHelper.setDawarichActivity(activity);
+                }
+
+                if (bundle.get(IntentConstants.LOG_GPS) != null) {
+                    boolean logGps = bundle.getBoolean(IntentConstants.LOG_GPS);
+                    LOG.debug("Intent received - log to GPS: " + String.valueOf(logGps));
+                    preferenceHelper.setShouldLogSatelliteLocations(logGps);
+                }
+
+                if (bundle.get(IntentConstants.LOG_NETWORK) != null){
+                    boolean logNetwork = bundle.getBoolean(IntentConstants.LOG_NETWORK);
+                    LOG.debug("Intent received - log to Network: " + String.valueOf(logNetwork));
+                    preferenceHelper.setShouldLogNetworkLocations(logNetwork);
+                }
+
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && bundle.get(IntentConstants.LOG_FUSED) != null){
+                    boolean logFused = bundle.getBoolean(IntentConstants.LOG_FUSED);
+                    LOG.debug("Intent received - log Fused locations: " + String.valueOf(logFused));
+                    preferenceHelper.setShouldLogFusedLocations(logFused);
+                }
+
+                if (bundle.get(IntentConstants.LOG_PASSIVE) != null){
+                    boolean logPassive = bundle.getBoolean(IntentConstants.LOG_PASSIVE);
+                    LOG.debug("Intent received - log Passive locations: " + String.valueOf(logPassive));
+                    preferenceHelper.setShouldLogPassiveLocations(logPassive);
+                    needToStartGpsManager = true;
+                }
+
+
+                // This is the old intent, only switches between network and satellites.
+                // Newer way: the LOG_GPS, LOG_NETWORK, LOG_FUSED above.
                 if (bundle.get(IntentConstants.PREFER_CELLTOWER) != null) {
                     boolean preferCellTower = bundle.getBoolean(IntentConstants.PREFER_CELLTOWER);
                     LOG.debug("Intent received - Set Prefer Cell Tower: " + String.valueOf(preferCellTower));
@@ -289,7 +334,7 @@ public class GpsLoggingService extends Service  {
                     preferenceHelper.setPassiveFilterInterval(passiveFilterInterval);
                     needToStartGpsManager = true;
                 }
-                
+
                 if(bundle.get(IntentConstants.LOG_ONCE) != null){
                     boolean logOnceIntent = bundle.getBoolean(IntentConstants.LOG_ONCE);
                     LOG.debug("Intent received - Log Once: " + String.valueOf(logOnceIntent));
@@ -435,7 +480,9 @@ public class GpsLoggingService extends Service  {
         showNotification();
         setupAutoSendTimers();
         setupSignificantMotionSensor();
-        resetCurrentFileName(true);
+
+        resetCurrentFileName(Strings.isNullOrEmpty(session.getCurrentFormattedFileName()));
+
         notifyClientsStarted(true);
         startPassiveManager();
         startGpsManager();
@@ -542,6 +589,10 @@ public class GpsLoggingService extends Service  {
         stopAbsoluteTimer();
         // Email log file before setting location info to null
         autoSendLogFileOnStop();
+        if (preferenceHelper.shouldLogToDawarich()) {
+            // Send what's left in the queue, even if it's below the batch minimum
+            new DawarichManager(preferenceHelper).uploadQueue();
+        }
         cancelAlarm();
         session.setCurrentLocationInfo(null);
         session.setSinglePointMode(false);
@@ -593,7 +644,7 @@ public class GpsLoggingService extends Service  {
         PendingIntent pending = stackBuilder.getPendingIntent(0, flags);
 
         CharSequence contentTitle = getString(R.string.gpslogger_still_running);
-        CharSequence contentText = getString(R.string.app_name);
+        CharSequence contentText = getString(R.string.app_name_release);
         long notificationTime = System.currentTimeMillis();
 
         if (session.hasValidLocation()) {
@@ -664,12 +715,11 @@ public class GpsLoggingService extends Service  {
 
 
     /**
-     * Starts the location manager. There are two location managers - GPS and
-     * Cell Tower. This code determines which manager to request updates from
-     * based on user preference and whichever is enabled. If GPS is enabled on
-     * the phone, that is used. But if the user has also specified that they
-     * prefer cell towers, then cell towers are used. If neither is enabled,
-     * then nothing is requested.
+     * Starts the location managers. The three main providers are satellite (GPS),
+     * network (cell tower/wifi) and fused (internally uses both).
+     * Passive provider separately listens for locations requested by other applications.
+     * here we request updates from whichever providers are both
+     * enabled on the device and selected by the user.
      */
     @SuppressWarnings("ResourceType")
     private void startGpsManager() {
@@ -694,11 +744,17 @@ public class GpsLoggingService extends Service  {
             gpsLocationListener = new GeneralLocationListener(this, "GPS");
         }
 
-        if (towerLocationListener == null) {
-            towerLocationListener = new GeneralLocationListener(this, "CELL");
+        if (networkLocationListener == null) {
+            networkLocationListener = new GeneralLocationListener(this, "CELL");
         }
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+        if (fusedLocationlistener == null) {
+            fusedLocationlistener = new GeneralLocationListener(this, "FUSED");
+        }
+
+        // Only one callback: stopGpsManager unregisters just this one, and this method runs again for every point
+        // while the GPS is kept on between fixes, so a new callback each time would leave all earlier ones registered.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N && gnssStatusCallback == null) {
             gnssStatusCallback = new GnssStatus.Callback() {
                 @Override
                 public void onStarted() {
@@ -738,9 +794,21 @@ public class GpsLoggingService extends Service  {
 
 
         gpsLocationManager = (LocationManager) getSystemService(Context.LOCATION_SERVICE);
-        towerLocationManager = (LocationManager) getSystemService(Context.LOCATION_SERVICE);
+        networkLocationManager = (LocationManager) getSystemService(Context.LOCATION_SERVICE);
+        fusedLocationManager = (LocationManager) getSystemService(Context.LOCATION_SERVICE);
 
-        checkTowerAndGpsStatus();
+        checkProviderStatus();
+
+        if (session.isFusedEnabled() && preferenceHelper.shouldLogFusedLocations() && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            LOG.info("Requesting Fused location updates");
+            LocationRequest request = new LocationRequest.Builder(1000)
+                    .setMinUpdateDistanceMeters(0)
+                    .setQuality(preferenceHelper.getFusedQuality())
+                    .build();
+            fusedLocationManager.requestLocationUpdates(LocationManager.FUSED_PROVIDER, request, ContextCompat.getMainExecutor(this), fusedLocationlistener);
+            session.setUsingGps(false);
+            startAbsoluteTimer();
+        }
 
         if (session.isGpsEnabled() && preferenceHelper.shouldLogSatelliteLocations()) {
             LOG.info("Requesting GPS location updates");
@@ -770,16 +838,16 @@ public class GpsLoggingService extends Service  {
             startAbsoluteTimer();
         }
 
-        if (session.isTowerEnabled() &&  ( preferenceHelper.shouldLogNetworkLocations() || !session.isGpsEnabled() ) ) {
+        if (session.isNetworkEnabled() &&  ( preferenceHelper.shouldLogNetworkLocations() || !session.isGpsEnabled() ) ) {
             LOG.info("Requesting cell and wifi location updates");
             session.setUsingGps(false);
             // Cell tower and wifi based
-            towerLocationManager.requestLocationUpdates(LocationManager.NETWORK_PROVIDER, 1000, 0, towerLocationListener);
+            networkLocationManager.requestLocationUpdates(LocationManager.NETWORK_PROVIDER, 1000, 0, networkLocationListener);
 
             startAbsoluteTimer();
         }
 
-        if(!session.isTowerEnabled() && !session.isGpsEnabled()) {
+        if(!session.isNetworkEnabled() && !session.isGpsEnabled() && !session.isFusedEnabled()) {
             LOG.error("No provider available!");
             session.setUsingGps(false);
             LOG.error(getString(R.string.gpsprovider_unavailable));
@@ -791,7 +859,8 @@ public class GpsLoggingService extends Service  {
             setLocationServiceUnavailable(false);
         }
 
-        if(!preferenceHelper.shouldLogNetworkLocations() && !preferenceHelper.shouldLogSatelliteLocations() && !preferenceHelper.shouldLogPassiveLocations()){
+        if(!preferenceHelper.shouldLogNetworkLocations() && !preferenceHelper.shouldLogSatelliteLocations()
+                && !preferenceHelper.shouldLogPassiveLocations() && !preferenceHelper.shouldLogFusedLocations()){
             LOG.error("No location provider selected!");
             session.setUsingGps(false);
             stopLogging();
@@ -806,8 +875,25 @@ public class GpsLoggingService extends Service  {
         if(!preferenceHelper.shouldLogOnlyIfSignificantMotion()){
             return false;
         }
-        return !session.hasDescription() && !session.isSinglePointMode() &&
+
+        boolean hasBeenStill = !session.hasDescription() && !session.isSinglePointMode() &&
                 (session.getUserStillSinceTimeStamp() > 0 && (System.currentTimeMillis() - session.getUserStillSinceTimeStamp()) > (preferenceHelper.getMinimumLoggingInterval() * 1000));
+
+        if (hasBeenStill && preferenceHelper.getSignificantMotionBypassInterval() >= 1) {
+            long bypassIntervalInMillis = preferenceHelper.getSignificantMotionBypassInterval() * 60 * 1000L;
+            
+            long timeSinceLastPoint = System.currentTimeMillis() - session.getLatestTimeStamp();
+            long timeSinceLastHeartbeatAttempt = System.currentTimeMillis() - session.getLastHeartbeatAttemptTimeStamp();
+
+            if (timeSinceLastPoint >= bypassIntervalInMillis && timeSinceLastHeartbeatAttempt > bypassIntervalInMillis) {
+                LOG.info("Will make a heartbeat attempt");
+                session.setLastHeartbeatAttemptTimeStamp(System.currentTimeMillis());
+                session.setHeartbeat(true);
+                return false;
+            }
+        }
+
+        return hasBeenStill;
     }
 
     private void startAbsoluteTimer() {
@@ -829,13 +915,21 @@ public class GpsLoggingService extends Service  {
     }
 
     /**
-     * This method is called periodically to determine whether the cell tower /
-     * gps providers have been enabled, and sets class level variables to those
-     * values.
+     * Checks which of the location providers (network, satellite, fused) are
+     * enabled, stores in the session.
+     * Called each time the location managers are (re)started.
      */
-    private void checkTowerAndGpsStatus() {
-        session.setTowerEnabled(towerLocationManager.isProviderEnabled(LocationManager.NETWORK_PROVIDER));
+    private void checkProviderStatus() {
+        session.setNetworkEnabled(networkLocationManager.isProviderEnabled(LocationManager.NETWORK_PROVIDER));
         session.setGpsEnabled(gpsLocationManager.isProviderEnabled(LocationManager.GPS_PROVIDER));
+
+        if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.S){
+            session.setFusedEnabled(gpsLocationManager.isProviderEnabled(LocationManager.FUSED_PROVIDER));
+        }
+        else {
+            session.setFusedEnabled(false);
+        }
+
     }
 
     /**
@@ -844,9 +938,14 @@ public class GpsLoggingService extends Service  {
     @SuppressWarnings("ResourceType")
     private void stopGpsManager() {
 
-        if (towerLocationListener != null) {
-            LOG.debug("Removing towerLocationManager updates");
-            towerLocationManager.removeUpdates(towerLocationListener);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && fusedLocationManager != null){
+            LOG.debug("Removing fusedLocationManager updates");
+            fusedLocationManager.removeUpdates(fusedLocationlistener);
+        }
+
+        if (networkLocationListener != null) {
+            LOG.debug("Removing networkLocationManager updates");
+            networkLocationManager.removeUpdates(networkLocationListener);
         }
 
         if (gpsLocationListener != null) {
@@ -990,14 +1089,13 @@ public class GpsLoggingService extends Service  {
                         loc.getTime() );
                 return;
             }
-            //If passed, save LatestPassiveTimeStamp.
-            session.setLatestPassiveTimeStamp(loc.getTime());
         }
 
 
 
-        // Check that it's a user selected valid listener, even if it's a passive location.
-        // In other words, if user wants satellite only, then don't log passive network locations.
+        // Check that the location is from a provider the user selected, even for passive
+        // locations. Passive fixes carry their source provider, so e.g. if the user has
+        // only satellite selected, passive fixes sourced from network are not logged.
         if(!isFromSelectedListener(loc)){
             LOG.debug("Received location, but it's not from a selected listener. Ignoring.");
             return;
@@ -1087,7 +1185,8 @@ public class GpsLoggingService extends Service  {
         //Don't do anything until the user-defined distance has been traversed
         // However, if user has set an annotation, just log the point, disregard time and distance filters
         // However, if it's a passive location, ignore distance filter.
-        if (!isPassiveLocation && !session.hasDescription() && !session.isSinglePointMode() && preferenceHelper.getMinimumDistanceInterval() > 0 && session.hasValidLocation()) {
+        // However, if it's a heartbeat attempt, ignore distance filter.
+        if (!isPassiveLocation && !session.hasDescription() && !session.isSinglePointMode() && !session.isHeartbeat() && preferenceHelper.getMinimumDistanceInterval() > 0 && session.hasValidLocation()) {
 
             double distanceTraveled = Maths.calculateDistance(loc.getLatitude(), loc.getLongitude(),
                     session.getCurrentLatitude(), session.getCurrentLongitude());
@@ -1105,6 +1204,7 @@ public class GpsLoggingService extends Service  {
         loc = Locations.getLocationWithAdjustedAltitude(loc, preferenceHelper);
         resetCurrentFileName(false);
         session.setLatestTimeStamp(System.currentTimeMillis());
+        session.setHeartbeat(false);
         session.setFirstRetryTimeStamp(0);
         session.setCurrentLocationInfo(loc);
         setDistanceTraveled(loc);
@@ -1112,6 +1212,8 @@ public class GpsLoggingService extends Service  {
 
         if(isPassiveLocation){
             LOG.debug("Logging passive location to file");
+            // Also set passive timestamp so that the passive time filter is respected next time
+            session.setLatestPassiveTimeStamp(loc.getTime());
         }
 
         writeToFile(loc);
@@ -1138,6 +1240,9 @@ public class GpsLoggingService extends Service  {
         if(!Strings.isNullOrEmpty(loc.getProvider())){
             String provider = loc.getProvider();
             logLine.append("(");
+            if (provider.equalsIgnoreCase(LocationManager.FUSED_PROVIDER)){
+               logLine.append(getString(R.string.listeners_fused));
+            }
             if (provider.equalsIgnoreCase(LocationManager.GPS_PROVIDER)) {
                 logLine.append(getString(R.string.listeners_gps));
             }
@@ -1169,20 +1274,28 @@ public class GpsLoggingService extends Service  {
 
     private boolean isFromSelectedListener(Location loc) {
 
-        if(!preferenceHelper.shouldLogSatelliteLocations() && !preferenceHelper.shouldLogNetworkLocations()){
-            // Special case - if both satellite and network are deselected, but passive is selected, then accept all passive types!
+        if(!preferenceHelper.shouldLogSatelliteLocations() && !preferenceHelper.shouldLogNetworkLocations() && !preferenceHelper.shouldLogFusedLocations()){
+            // Special case - if satellite, fused, and network are deselected, but passive is selected, then accept all passive types!
             return preferenceHelper.shouldLogPassiveLocations();
         }
 
-        if(!preferenceHelper.shouldLogNetworkLocations()){
-            return !loc.getProvider().equalsIgnoreCase(LocationManager.NETWORK_PROVIDER);
+        String providerName = loc.getProvider();
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+                && providerName.equalsIgnoreCase(LocationManager.FUSED_PROVIDER)
+                && preferenceHelper.shouldLogFusedLocations()){
+            return true;
         }
 
-        if(!preferenceHelper.shouldLogSatelliteLocations()){
-            return !loc.getProvider().equalsIgnoreCase(LocationManager.GPS_PROVIDER);
+        if (providerName.equalsIgnoreCase(LocationManager.GPS_PROVIDER) && preferenceHelper.shouldLogSatelliteLocations()){
+            return true;
         }
 
-        return true;
+        if (providerName.equalsIgnoreCase(LocationManager.NETWORK_PROVIDER) && preferenceHelper.shouldLogNetworkLocations()){
+            return true;
+        }
+
+        return false;
     }
 
     private void setDistanceTraveled(Location loc) {
@@ -1243,7 +1356,13 @@ public class GpsLoggingService extends Service  {
      * @param loc Location object
      */
     private void writeToFile(Location loc) {
-        session.setAddNewTrackSegment(false);
+        //session.setAddNewTrackSegment(false);
+
+        if(FileLoggerFactory.getFileLoggers(getApplicationContext()).isEmpty()){
+            Systems.showErrorNotification(getApplicationContext(),
+                    String.format("%s %s", getString(R.string.summary_loggingto), getString(R.string.summary_loggingto_screen)));
+            return;
+        }
 
         try {
             LOG.debug("Calling file writers");
@@ -1259,6 +1378,7 @@ public class GpsLoggingService extends Service  {
              Systems.showErrorNotification(this, getString(R.string.could_not_write_to_file));
         }
 
+        session.setAddNewTrackSegment(false);
         session.clearDescription();
         EventBus.getDefault().post(new ServiceEvents.AnnotationStatus(true));
     }

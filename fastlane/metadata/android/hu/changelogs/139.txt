@@ -1,0 +1,5 @@
+* Dawarich-naplózás fejlesztése, stabilitásának javítása
+* Tanúsítványlánc-fájl hozzáadásának lehetősége
+* Hibajavítás: memóriaszivárgás, ha a GPS a pozíciómérések között is bekapcsolva marad
+* Hibajavítás: az életjel figyelmen kívül hagyja a távolságszűrőt
+* Hibajavítás: az életjel rögzítésére csak egy kísérlet történik

@@ -1,0 +1,5 @@
+* Stabilität/Verbesserungen am Dawarich-Logger
+* Möglichkeit, eine Zertifikatsketten-Datei hinzuzufügen
+* Bugfix: Speicherleck bei „GPS ein“ zwischen Positionsbestimmungen
+* Bugfix: Heartbeat ignoriert nun den Entfernungsfilter
+* Bugfix: Es wird einmal versucht, einen Heartbeat zu senden

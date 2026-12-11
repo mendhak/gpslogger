@@ -1,0 +1,1 @@
+* Az OpenStreetMap „nyilvános” és „privát” láthatósági beállításai elavultak; az alapértelmezett beállítás a „nyomon követhető”

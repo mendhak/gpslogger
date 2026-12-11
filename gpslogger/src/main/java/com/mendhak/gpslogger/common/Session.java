@@ -67,16 +67,16 @@ public class Session {
     }
 
     /**
-     * @return whether GPS (tower) is enabled
+     * @return whether Network (celltower) is enabled
      */
-    public boolean isTowerEnabled() {
+    public boolean isNetworkEnabled() {
         return Boolean.valueOf(get("towerEnabled", "false"));
     }
 
     /**
      * @param towerEnabled set whether GPS (tower) is enabled
      */
-    public void setTowerEnabled(boolean towerEnabled) {
+    public void setNetworkEnabled(boolean towerEnabled) {
         set("towerEnabled", String.valueOf(towerEnabled));
     }
 
@@ -92,6 +92,15 @@ public class Session {
      */
     public void setGpsEnabled(boolean gpsEnabled) {
         set("gpsEnabled", String.valueOf(gpsEnabled));
+    }
+
+
+    public boolean isFusedEnabled(){
+        return Boolean.valueOf(get("fusedEnabled", "false"));
+    }
+
+    public void setFusedEnabled(boolean fusedEnabled){
+        set("fusedEnabled", String.valueOf(fusedEnabled));
     }
 
     /**
@@ -130,7 +139,8 @@ public class Session {
 
 
     /**
-     * @return the isUsingGps
+     * @return whether satellite (GPS) fixes are currently being requested.
+     *         Used to decide whether satellite info should be displayed
      */
     public boolean isUsingGps() {
         return Boolean.valueOf(get("isUsingGps", "false"));
@@ -376,6 +386,26 @@ public class Session {
     public void setCurrentFormattedFileName(String currentFormattedFileName) {
         set("currentFormattedFileName", currentFormattedFileName);
     }
+
+
+    public void setHeartbeat(boolean heartbeat) {
+        set("heartbeat", String.valueOf(heartbeat));
+    }
+    /**
+     * Indicates that this is a heartbeat which needs to bypass the "significant motion" setting
+     */
+    public boolean isHeartbeat() {
+        return Boolean.valueOf(get("heartbeat", "false"));
+    }
+
+    public long getLastHeartbeatAttemptTimeStamp() {
+        return Long.parseLong(get("lastHeartbeatAttemptTimeStamp", "0"));
+    }
+
+    public void setLastHeartbeatAttemptTimeStamp(long lastHeartbeatAttemptTimeStamp) {
+        set("lastHeartbeatAttemptTimeStamp", String.valueOf(lastHeartbeatAttemptTimeStamp));
+    }
+
 
     public long getUserStillSinceTimeStamp() {
         return Long.parseLong(get("userStillSinceTimeStamp", "0"));

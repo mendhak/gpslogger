@@ -68,10 +68,8 @@ import java.security.NoSuchAlgorithmException;
 import java.security.cert.CertificateException;
 import java.security.cert.CertificateFactory;
 import java.security.cert.X509Certificate;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Locale;
+import java.text.SimpleDateFormat;
+import java.util.*;
 
 public class Systems {
 
@@ -326,10 +324,23 @@ public class Systems {
      * @return
      */
     public static void startWorkManagerRequest(Class workerClass, HashMap<String, Object> dataMap, String tag) {
-        startWorkManagerRequest(workerClass, dataMap, tag, false);
+        startWorkManagerRequest(workerClass, dataMap, tag, true, ExistingWorkPolicy.REPLACE);
     }
 
     public static void startWorkManagerRequest(Class workerClass, HashMap<String, Object> dataMap, String tag, boolean requiresNetwork) {
+        startWorkManagerRequest(workerClass, dataMap, tag, requiresNetwork, ExistingWorkPolicy.REPLACE);
+    }
+
+    public static void startWorkManagerRequest(Class workerClass, HashMap<String, Object> dataMap, String tag, ExistingWorkPolicy existingWorkPolicy) {
+        startWorkManagerRequest(workerClass, dataMap, tag, true, existingWorkPolicy);
+    }
+
+    /**
+     * @param requiresNetwork when false, the work runs without a network constraint so a local or
+     *                        private custom URL can be reached without internet access
+     * @param existingWorkPolicy how WorkManager treats an already enqueued request with the same tag
+     */
+    public static void startWorkManagerRequest(Class workerClass, HashMap<String, Object> dataMap, String tag, boolean requiresNetwork, ExistingWorkPolicy existingWorkPolicy) {
         androidx.work.Data data = new Data.Builder().putAll(dataMap).build();
 
         Constraints.Builder constraintsBuilder = new Constraints.Builder();
@@ -359,7 +370,7 @@ public class Systems {
                 .build();
 
         WorkManager.getInstance(AppSettings.getInstance())
-                .enqueueUniqueWork(tag, ExistingWorkPolicy.REPLACE, workRequest);
+                .enqueueUniqueWork(tag, existingWorkPolicy, workRequest);
     }
 
     public static void sendFileUploadedBroadcast(Context context, String[] filePaths, String senderType){
@@ -406,5 +417,19 @@ public class Systems {
         NotificationManager notificationManager = (NotificationManager) context.getSystemService(context.NOTIFICATION_SERVICE);
         notificationManager.notify(NotificationChannelNames.GPSLOGGER_ERRORS_NOTIFICATION_ID, nfc.build());
 
+    }
+
+    public static class DateTimeUtil {
+        /**
+         * API 21 compatible methode to get the current datetime as formatted string
+         * @param pattern String holding the pattern used for formatting
+         * @return Current datetime as string
+         */
+        public static String currentDateTime(String pattern) {
+            Calendar calendar = Calendar.getInstance();
+            SimpleDateFormat sdf = new SimpleDateFormat(
+                    pattern, Locale.getDefault());
+            return sdf.format(calendar.getTime());
+        }
     }
 }

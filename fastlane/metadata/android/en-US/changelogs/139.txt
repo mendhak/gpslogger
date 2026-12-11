@@ -1,0 +1,5 @@
+* Stability/improvements to dawarich logger
+* Ability to add a certificate chain file
+* Bugfix: memory leak when 'gps on' between fixes
+* Bugfix: heartbeat will now ignore distance filter
+* Bugfix: heartbeat will be attempted once

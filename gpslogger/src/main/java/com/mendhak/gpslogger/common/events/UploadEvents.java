@@ -87,6 +87,7 @@ public class UploadEvents {
 
 
     public static class CustomUrl extends BaseUploadEvent {}
+    public static class Dawarich extends BaseUploadEvent {}
 
     public static class Dropbox extends BaseUploadEvent {}
     public static class GoogleDrive extends BaseUploadEvent {}
@@ -105,4 +106,6 @@ public class UploadEvents {
         public String fingerprint;
         public String hostKey;
     }
+
+    public static class HttpFileUpload extends BaseUploadEvent {}
 }

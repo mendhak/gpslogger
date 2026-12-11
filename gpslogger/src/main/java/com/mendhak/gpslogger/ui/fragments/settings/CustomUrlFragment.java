@@ -20,9 +20,16 @@
 
 package com.mendhak.gpslogger.ui.fragments.settings;
 
+import android.app.Activity;
+import android.content.Intent;
 import android.os.Bundle;
 import android.text.InputType;
+import java.io.InputStream;
 
+import androidx.activity.result.ActivityResult;
+import androidx.activity.result.ActivityResultCallback;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
 import androidx.preference.Preference;
@@ -45,6 +52,8 @@ import java.net.URL;
 import java.text.MessageFormat;
 
 import eltos.simpledialogfragment.SimpleDialog;
+import eltos.simpledialogfragment.form.Check;
+import eltos.simpledialogfragment.form.Hint;
 import eltos.simpledialogfragment.form.Input;
 import eltos.simpledialogfragment.form.SimpleFormDialog;
 
@@ -78,14 +87,21 @@ public class CustomUrlFragment extends PreferenceFragmentCompat implements
         findPreference(PreferenceNames.LOG_TO_URL_BODY).setSummary(preferenceHelper.getCustomLoggingHTTPBody());
         findPreference(PreferenceNames.LOG_TO_URL_BODY).setOnPreferenceClickListener(this);
 
+        findPreference(PreferenceNames.CUSTOM_URL_BATCH_SIZE).setSummary(String.valueOf(preferenceHelper.getCustomUrlBatchSize()));
+        findPreference(PreferenceNames.CUSTOM_URL_BATCH_SIZE).setOnPreferenceClickListener(this);
+
+        findPreference(PreferenceNames.CUSTOM_URL_SLEEP_MS).setSummary(String.valueOf(preferenceHelper.getCustomUrlSleepMs()));
+        findPreference(PreferenceNames.CUSTOM_URL_SLEEP_MS).setOnPreferenceClickListener(this);
+
         findPreference(PreferenceNames.AUTOSEND_CUSTOMURL_ENABLED).setOnPreferenceChangeListener(this);
 
         findPreference("customurl_legend_1").setOnPreferenceClickListener(this);
         findPreference("customurl_validatecustomsslcert").setOnPreferenceClickListener(this);
+        findPreference("customurl_upload_custom_cert").setOnPreferenceClickListener(this);
 
         findPreference("log_customurl_basicauth").setOnPreferenceClickListener(this);
         if(!Strings.isNullOrEmpty(preferenceHelper.getCustomLoggingBasicAuthUsername())){
-            findPreference("log_customurl_basicauth").setSummary(preferenceHelper.getCustomLoggingBasicAuthUsername() + ":" + preferenceHelper.getCustomLoggingBasicAuthPassword().replaceAll(".","*"));
+            findPreference("log_customurl_basicauth").setSummary(preferenceHelper.getCustomLoggingBasicAuthUsername() + ":" + preferenceHelper.getCustomLoggingBasicAuthPasswordForService().replaceAll(".","*"));
         }
 
 
@@ -107,6 +123,36 @@ public class CustomUrlFragment extends PreferenceFragmentCompat implements
 
     @Override
     public boolean onPreferenceClick(Preference preference) {
+        if(preference.getKey().equals(PreferenceNames.CUSTOM_URL_BATCH_SIZE)){
+            SimpleFormDialog.build()
+                    .title(R.string.customurl_autosend_batch_size)
+                    .neg(R.string.cancel)
+                    .pos(R.string.ok)
+                    .fields(
+                            Input.plain(PreferenceNames.CUSTOM_URL_BATCH_SIZE)
+                                    .text(String.valueOf(preferenceHelper.getCustomUrlBatchSize()))
+                                    .inputType(InputType.TYPE_CLASS_NUMBER)
+                                    .hint(R.string.customurl_autosend_batch_size_summary)
+                    )
+                    .show(this, PreferenceNames.CUSTOM_URL_BATCH_SIZE);
+            return true;
+        }
+
+        if(preference.getKey().equals(PreferenceNames.CUSTOM_URL_SLEEP_MS)){
+            SimpleFormDialog.build()
+                    .title(R.string.customurl_autosend_sleep)
+                    .neg(R.string.cancel)
+                    .pos(R.string.ok)
+                    .fields(
+                            Input.plain(PreferenceNames.CUSTOM_URL_SLEEP_MS)
+                                    .text(String.valueOf(preferenceHelper.getCustomUrlSleepMs()))
+                                    .inputType(InputType.TYPE_CLASS_NUMBER)
+                                    .hint(R.string.customurl_autosend_sleep_summary)
+                    )
+                    .show(this, PreferenceNames.CUSTOM_URL_SLEEP_MS);
+            return true;
+        }
+
         if(preference.getKey().equals("customurl_legend_1")){
 
             String codeGreen = Integer.toHexString(ContextCompat.getColor(getActivity(), R.color.accentColorComplementary)).substring(2);
@@ -166,7 +212,17 @@ public class CustomUrlFragment extends PreferenceFragmentCompat implements
             return true;
         }
 
+        if (preference.getKey().equals("customurl_upload_custom_cert")){
+            Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+            intent.addCategory(Intent.CATEGORY_OPENABLE);
+            intent.setType("*/*");
+            filePickerLauncher.launch(intent);
+            return true;
+        }
+
         if(preference.getKey().equals("log_customurl_basicauth")){
+
+            boolean hidePassword = preferenceHelper.shouldHideCustomLoggingBasicAuthPassword();
 
             SimpleFormDialog.build()
                     .title(R.string.customurl_http_basicauthentication)
@@ -179,8 +235,12 @@ public class CustomUrlFragment extends PreferenceFragmentCompat implements
                             Input.plain(PreferenceNames.LOG_TO_URL_BASICAUTH_PASSWORD)
                                     .text(preferenceHelper.getCustomLoggingBasicAuthPassword())
                                     .hint(R.string.autoftp_password)
-                                    .showPasswordToggle()
-                                    .inputType(InputType.TYPE_TEXT_VARIATION_PASSWORD)
+                                    .showPasswordToggle(!hidePassword)
+                                    .inputType(InputType.TYPE_TEXT_VARIATION_PASSWORD),
+                            Check.box(PreferenceNames.LOG_TO_URL_BASICAUTH_HIDE_PASSWORD)
+                                    .label(R.string.customurl_basicauth_hide_password)
+                                    .check(hidePassword),
+                            Hint.plain(R.string.customurl_basicauth_hide_password_summary)
                     )
                     .show(this,PreferenceNames.LOG_TO_URL_BASICAUTH_USERNAME);
 
@@ -251,17 +311,69 @@ public class CustomUrlFragment extends PreferenceFragmentCompat implements
     }
 
 
+    private final ActivityResultLauncher<Intent> filePickerLauncher = registerForActivityResult(
+            new ActivityResultContracts.StartActivityForResult(),
+            new ActivityResultCallback<ActivityResult>() {
+
+                @Override
+                public void onActivityResult(ActivityResult result) {
+                    if (result.getResultCode() != Activity.RESULT_OK) {
+                        LOG.debug("File picker did not return OK (code " + String.valueOf(result.getResultCode()) + ")");
+                        return;
+                    }
+                    Intent data = result.getData();
+                    if (data == null || data.getData() == null) {
+                        LOG.debug("No file selected");
+                        return;
+                    }
+
+                    final android.net.Uri uri = data.getData();
+
+
+                    new Thread(() -> {
+                        try (InputStream in = getActivity().getContentResolver().openInputStream(uri)) {
+                            Networks.addChainToKnownServersStore(in, getActivity());
+                            getActivity().runOnUiThread(() ->
+                                    Dialogs.alert(getString(R.string.customurl_upload_custom_cert),
+                                            getString(R.string.success),
+                            getActivity()));
+                        } catch (Exception e) {
+                            LOG.error("Could not add custom certificate to the truststore", e);
+                            getActivity().runOnUiThread(() ->
+                                    Dialogs.showError(getString(R.string.error), e.getMessage(), e.getMessage(), e, getActivity()));
+                        }
+                    }).start();
+                }
+            }
+    );
+
     @Override
     public boolean onResult(@NonNull String dialogTag, int which, @NonNull Bundle extras) {
 
         if(which != BUTTON_POSITIVE) { return true; }
 
+        if(dialogTag.equalsIgnoreCase(PreferenceNames.CUSTOM_URL_BATCH_SIZE)){
+            int batchSize = Integer.parseInt(extras.getString(PreferenceNames.CUSTOM_URL_BATCH_SIZE));
+            preferenceHelper.setCustomUrlBatchSize(batchSize);
+            findPreference(PreferenceNames.CUSTOM_URL_BATCH_SIZE).setSummary(String.valueOf(batchSize));
+            return true;
+        }
+
+        if(dialogTag.equalsIgnoreCase(PreferenceNames.CUSTOM_URL_SLEEP_MS)){
+            long sleepMs = Long.parseLong(extras.getString(PreferenceNames.CUSTOM_URL_SLEEP_MS));
+            preferenceHelper.setCustomUrlSleepMs(sleepMs);
+            findPreference(PreferenceNames.CUSTOM_URL_SLEEP_MS).setSummary(String.valueOf(sleepMs));
+            return true;
+        }
+
         if(dialogTag.equalsIgnoreCase(PreferenceNames.LOG_TO_URL_BASICAUTH_USERNAME)){
             String basicAuthUsername = extras.getString(PreferenceNames.LOG_TO_URL_BASICAUTH_USERNAME);
             String basicAuthPass = extras.getString(PreferenceNames.LOG_TO_URL_BASICAUTH_PASSWORD);
+            boolean hidePassword = extras.getBoolean(PreferenceNames.LOG_TO_URL_BASICAUTH_HIDE_PASSWORD);
             preferenceHelper.setCustomLoggingBasicAuthUsername(basicAuthUsername);
             preferenceHelper.setCustomLoggingBasicAuthPassword(basicAuthPass);
-            findPreference("log_customurl_basicauth").setSummary(preferenceHelper.getCustomLoggingBasicAuthUsername() + ":" + preferenceHelper.getCustomLoggingBasicAuthPassword().replaceAll(".","*"));
+            preferenceHelper.setShouldHideCustomLoggingBasicAuthPassword(hidePassword);
+            findPreference("log_customurl_basicauth").setSummary(preferenceHelper.getCustomLoggingBasicAuthUsername() + ":" + preferenceHelper.getCustomLoggingBasicAuthPasswordForService().replaceAll(".","*"));
             return true;
         }
 
@@ -293,7 +405,6 @@ public class CustomUrlFragment extends PreferenceFragmentCompat implements
             findPreference(PreferenceNames.LOG_TO_URL_BODY).setSummary(body);
             return true;
         }
-
 
         return false;
     }

@@ -447,7 +447,7 @@ public class PreferenceHelper {
     public void setAbsoluteTimeoutForAcquiringPosition(int absoluteTimeout) {
         prefs.edit().putString(PreferenceNames.ABSOLUTE_TIMEOUT, String.valueOf(absoluteTimeout)).apply();
     }
-    
+
     /**
      * Reduce redundant passive location updates by adjusting the minimum collection interval (in seconds).
      */
@@ -679,11 +679,28 @@ public class PreferenceHelper {
 
     @ProfilePreference(name=PreferenceNames.LOG_TO_URL_BASICAUTH_PASSWORD)
     public String getCustomLoggingBasicAuthPassword() {
+        if (this.shouldHideCustomLoggingBasicAuthPassword()) {
+            return "";
+        }
+
+        return prefs.getString(PreferenceNames.LOG_TO_URL_BASICAUTH_PASSWORD, "");
+    }
+
+    public String getCustomLoggingBasicAuthPasswordForService() {
         return prefs.getString(PreferenceNames.LOG_TO_URL_BASICAUTH_PASSWORD, "");
     }
 
     public void setCustomLoggingBasicAuthPassword(String password) {
         prefs.edit().putString(PreferenceNames.LOG_TO_URL_BASICAUTH_PASSWORD, password).apply();
+    }
+
+    @ProfilePreference(name=PreferenceNames.LOG_TO_URL_BASICAUTH_HIDE_PASSWORD)
+    public boolean shouldHideCustomLoggingBasicAuthPassword() {
+        return prefs.getBoolean(PreferenceNames.LOG_TO_URL_BASICAUTH_HIDE_PASSWORD, false);
+    }
+
+    public void setShouldHideCustomLoggingBasicAuthPassword(boolean hide) {
+        prefs.edit().putBoolean(PreferenceNames.LOG_TO_URL_BASICAUTH_HIDE_PASSWORD, hide).apply();
     }
 
     /**
@@ -705,6 +722,23 @@ public class PreferenceHelper {
         return prefs.getBoolean(PreferenceNames.AUTOSEND_CUSTOMURL_ENABLED, false);
     }
 
+
+    public void setCustomUrlBatchSize(int batchSize){
+        prefs.edit().putString(PreferenceNames.CUSTOM_URL_BATCH_SIZE, String.valueOf(batchSize)).apply();
+    }
+
+    public int getCustomUrlBatchSize() {
+        return Strings.toInt(prefs.getString(PreferenceNames.CUSTOM_URL_BATCH_SIZE, "0"), 0);
+    }
+
+    public void setCustomUrlSleepMs(long sleepMs){
+        prefs.edit().putLong(PreferenceNames.CUSTOM_URL_SLEEP_MS, sleepMs).apply();
+    }
+
+    public long getCustomUrlSleepMs() {
+        return prefs.getLong(PreferenceNames.CUSTOM_URL_SLEEP_MS, 0L);
+    }
+
     @ProfilePreference(name= PreferenceNames.LOG_TO_URL_DISCARD_OFFLINE_LOCATIONS_ENABLED)
     public boolean shouldCustomURLLoggingDiscardOfflineLocations() {
         return prefs.getBoolean(PreferenceNames.LOG_TO_URL_DISCARD_OFFLINE_LOCATIONS_ENABLED, false);
@@ -720,6 +754,64 @@ public class PreferenceHelper {
     }
 
 
+    @ProfilePreference(name=PreferenceNames.AUTOSEND_HTTPFILEUPLOAD_ENABLED)
+    public boolean isHttpFileUploadAutoSendEnabled() {
+        return prefs.getBoolean(PreferenceNames.AUTOSEND_HTTPFILEUPLOAD_ENABLED, false);
+    }
+
+    @ProfilePreference(name=PreferenceNames.HTTPFILEUPLOAD_URL)
+    public String getHttpFileUploadUrl() {
+        return prefs.getString(PreferenceNames.HTTPFILEUPLOAD_URL, "");
+    }
+
+    public void setHttpFileUploadUrl(String url) {
+        prefs.edit().putString(PreferenceNames.HTTPFILEUPLOAD_URL, url).apply();
+    }
+
+    @ProfilePreference(name=PreferenceNames.HTTPFILEUPLOAD_METHOD)
+    public String getHttpFileUploadMethod() {
+        return prefs.getString(PreferenceNames.HTTPFILEUPLOAD_METHOD, "POST");
+    }
+
+    public void setHttpFileUploadMethod(String method) {
+        prefs.edit().putString(PreferenceNames.HTTPFILEUPLOAD_METHOD, method).apply();
+    }
+
+    @ProfilePreference(name=PreferenceNames.HTTPFILEUPLOAD_HEADERS)
+    public String getHttpFileUploadHeaders() {
+        return prefs.getString(PreferenceNames.HTTPFILEUPLOAD_HEADERS, "");
+    }
+
+    public void setHttpFileUploadHeaders(String headers) {
+        prefs.edit().putString(PreferenceNames.HTTPFILEUPLOAD_HEADERS, headers).apply();
+    }
+
+    @ProfilePreference(name=PreferenceNames.HTTPFILEUPLOAD_BASICAUTH_USERNAME)
+    public String getHttpFileUploadUsername() {
+        return prefs.getString(PreferenceNames.HTTPFILEUPLOAD_BASICAUTH_USERNAME, "");
+    }
+
+    public void setHttpFileUploadUsername(String username) {
+        prefs.edit().putString(PreferenceNames.HTTPFILEUPLOAD_BASICAUTH_USERNAME, username).apply();
+    }
+
+    @ProfilePreference(name=PreferenceNames.HTTPFILEUPLOAD_BASICAUTH_PASSWORD)
+    public String getHttpFileUploadPassword() {
+        return prefs.getString(PreferenceNames.HTTPFILEUPLOAD_BASICAUTH_PASSWORD, "");
+    }
+
+    public void setHttpFileUploadPassword(String password) {
+        prefs.edit().putString(PreferenceNames.HTTPFILEUPLOAD_BASICAUTH_PASSWORD, password).apply();
+    }
+
+    @ProfilePreference(name=PreferenceNames.HTTPFILEUPLOAD_BODY_TYPE)
+    public String getHttpFileUploadBodyType() {
+        return prefs.getString(PreferenceNames.HTTPFILEUPLOAD_BODY_TYPE, "form-data");
+    }
+
+    public void setHttpFileUploadBodyType(String bodyType) {
+        prefs.edit().putString(PreferenceNames.HTTPFILEUPLOAD_BODY_TYPE, bodyType).apply();
+    }
 
 
     @ProfilePreference(name=PreferenceNames.LOG_PASSIVE_LOCATIONS)
@@ -749,6 +841,38 @@ public class PreferenceHelper {
 
     public void setShouldLogNetworkLocations(boolean value){
         prefs.edit().putBoolean(PreferenceNames.LOG_NETWORK_LOCATIONS, value).apply();
+    }
+
+    @ProfilePreference(name=PreferenceNames.LOG_FUSED_LOCATIONS)
+    public boolean shouldLogFusedLocations(){
+        return prefs.getBoolean(PreferenceNames.LOG_FUSED_LOCATIONS, true);
+    }
+
+    public void setShouldLogFusedLocations(boolean value){
+        prefs.edit().putBoolean(PreferenceNames.LOG_FUSED_LOCATIONS, value).apply();
+    }
+
+    /**
+     * Stored as the name of one of the android.location.LocationRequest.QUALITY_* constants,
+     * which is converted to its int value here.
+     */
+    @ProfilePreference(name = PreferenceNames.FUSED_QUALITY)
+    public int getFusedQuality(){
+        String quality = prefs.getString(PreferenceNames.FUSED_QUALITY,
+                "QUALITY_BALANCED_POWER_ACCURACY");
+        switch (quality) {
+            case "QUALITY_LOW_POWER":
+                return android.location.LocationRequest.QUALITY_LOW_POWER;
+            case "QUALITY_HIGH_ACCURACY":
+                return android.location.LocationRequest.QUALITY_HIGH_ACCURACY;
+            default:
+                // BALANCED_POWER_ACCURACY, or anything unexpected (e.g. leftover numeric values)
+                return android.location.LocationRequest.QUALITY_BALANCED_POWER_ACCURACY;
+        }
+    }
+
+    public void setFusedQuality(String quality){
+        prefs.edit().putString(PreferenceNames.FUSED_QUALITY, quality).apply();
     }
 
 
@@ -990,13 +1114,16 @@ public class PreferenceHelper {
      */
     @ProfilePreference(name= PreferenceNames.OPENSTREETMAP_VISIBILITY)
     public String getOSMVisibility() {
-        return prefs.getString(PreferenceNames.OPENSTREETMAP_VISIBILITY, "private");
+        return prefs.getString(PreferenceNames.OPENSTREETMAP_VISIBILITY, "trackable");
     }
 
     public void setOSMVisibility(String visibility){
         prefs.edit().putString(PreferenceNames.OPENSTREETMAP_VISIBILITY, visibility).apply();
     }
 
+    public SharedPreferences getSharedPreferences() {
+        return prefs;
+    }
 
     /**
      * Whether to auto send to OpenStreetMap
@@ -1075,6 +1202,115 @@ public class PreferenceHelper {
     }
 
 
+    /**
+     * Whether to auto send to Dawarich
+     */
+    public boolean isDawarichAutoSendEnabled() {
+        return prefs.getBoolean(PreferenceNames.AUTOSEND_DAWARICH_ENABLED, false);
+    }
+
+    /**
+     * Dawarich server for auto send
+     */
+    @ProfilePreference(name= PreferenceNames.DAWARICH_BASE_URL)
+    public String getDawarichBaseUrl() {
+        return prefs.getString(PreferenceNames.DAWARICH_BASE_URL, "");
+    }
+
+    public void setDawarichBaseUrl(String baseUrl){
+        prefs.edit().putString(PreferenceNames.DAWARICH_BASE_URL, baseUrl).apply();
+    }
+    /**
+     * Dawarich apikey for auto send
+     */
+    @ProfilePreference(name= PreferenceNames.DAWARICH_APIKEY)
+    public String getDawarichApikey() {
+        return prefs.getString(PreferenceNames.DAWARICH_APIKEY, "");
+    }
+
+    public void setDawarichApikey(String apikey){
+        prefs.edit().putString(PreferenceNames.DAWARICH_APIKEY, apikey).apply();
+    }
+    /**
+     * Dawarich device id
+     */
+    @ProfilePreference(name= PreferenceNames.DAWARICH_DEVICE_ID)
+    public String getDawarichDeviceId() {
+        return prefs.getString(PreferenceNames.DAWARICH_DEVICE_ID, "");
+    }
+
+    public void setDawarichDeviceId(String deviceId){
+        prefs.edit().putString(PreferenceNames.DAWARICH_DEVICE_ID, deviceId).apply();
+    }
+
+    @ProfilePreference(name= PreferenceNames.DAWARICH_DISCARD_LOG_WHEN_OFFLINE)
+    public boolean shouldDawarichLoggingDiscardOfflineLocations() {
+        return prefs.getBoolean(PreferenceNames.DAWARICH_DISCARD_LOG_WHEN_OFFLINE, false);
+    }
+    public void setShouldDawarichLoggingDiscardOfflineLocations(boolean val) {
+        prefs.edit().putBoolean(PreferenceNames.DAWARICH_DISCARD_LOG_WHEN_OFFLINE, val).apply();
+    }
+
+    @ProfilePreference(name= PreferenceNames.DAWARICH_FILE_PATH)
+    public String getDawarichFilePath() {
+        return prefs.getString(PreferenceNames.DAWARICH_FILE_PATH, "");
+    }
+    public void setDawarichFilepath(String path) {
+        prefs.edit().putString(PreferenceNames.DAWARICH_FILE_PATH, path).apply();
+    }
+    @ProfilePreference(name= PreferenceNames.LOG_TO_DAWARICH)
+    public boolean shouldLogToDawarich() {
+        return prefs.getBoolean(PreferenceNames.LOG_TO_DAWARICH, false);
+    }
+    public void setShouldLogToDawarich(boolean val) {
+        prefs.edit().putBoolean(PreferenceNames.LOG_TO_DAWARICH, val).apply();
+    }
+
+    /**
+     * Dawarich min batch locations
+     */
+    @ProfilePreference(name= PreferenceNames.DAWARICH_BATCH_MIN)
+    public Integer getDawarichBatchMin() {
+        return Integer.parseInt(prefs.getString(PreferenceNames.DAWARICH_BATCH_MIN, "3"));
+    }
+
+    public void setDawarichBatchMin(Integer amount){
+        prefs.edit().putString(PreferenceNames.DAWARICH_BATCH_MIN, String.valueOf(amount)).apply();
+    }
+
+    /**
+     * Dawarich max batch locations
+     */
+    @ProfilePreference(name= PreferenceNames.DAWARICH_BATCH_MAX)
+    public Integer getDawarichBatchMax() {
+        return Integer.parseInt(prefs.getString(PreferenceNames.DAWARICH_BATCH_MAX, "10"));
+    }
+
+    public void setDawarichBatchMax(Integer amount) {
+        prefs.edit().putString(PreferenceNames.DAWARICH_BATCH_MAX, String.valueOf(amount)).apply();
+    }
+
+    /**
+     * Dawarich motion, comma separated list, e.g. "walking,running"
+     */
+    public String getDawarichMotion() {
+        return prefs.getString(PreferenceNames.DAWARICH_MOTION, "");
+    }
+
+    public void setDawarichMotion(String motion){
+        prefs.edit().putString(PreferenceNames.DAWARICH_MOTION, motion).apply();
+    }
+
+    /**
+     * Dawarich activity, e.g. "automotive_navigation"
+     */
+    public String getDawarichActivity() {
+        return prefs.getString(PreferenceNames.DAWARICH_ACTIVITY, "");
+    }
+
+    public void setDawarichActivity(String activity){
+        prefs.edit().putString(PreferenceNames.DAWARICH_ACTIVITY, activity).apply();
+    }
 
 
     /**
@@ -1246,6 +1482,20 @@ public class PreferenceHelper {
         prefs.edit().putBoolean(PreferenceNames.ONLY_LOG_IF_SIGNIFICANT_MOTION, value).apply();
     }
 
+    @ProfilePreference(name= PreferenceNames.SIGNIFICANT_MOTION_BYPASS_INTERVAL)
+    public int getSignificantMotionBypassInterval() {
+        try{
+            return Integer.parseInt(prefs.getString(PreferenceNames.SIGNIFICANT_MOTION_BYPASS_INTERVAL, "0"));
+        }
+        catch(Exception e){
+            return 0;
+        }
+    }
+
+    public void setSignificantMotionBypassInterval(int value){
+        prefs.edit().putString(PreferenceNames.SIGNIFICANT_MOTION_BYPASS_INTERVAL, String.valueOf(value)).apply();
+    }
+
     @SuppressWarnings("unchecked")
     public void savePropertiesFromPreferences(File f) throws IOException {
 
@@ -1303,6 +1553,4 @@ public class PreferenceHelper {
         }
 
     }
-
-
 }

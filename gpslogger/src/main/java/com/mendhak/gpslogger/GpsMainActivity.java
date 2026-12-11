@@ -76,7 +76,6 @@ import androidx.drawerlayout.widget.DrawerLayout;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentTransaction;
 
-import com.amulyakhare.textdrawable.TextDrawable;
 import com.mendhak.gpslogger.common.EventBusHook;
 import com.mendhak.gpslogger.common.PreferenceHelper;
 import com.mendhak.gpslogger.common.PreferenceNames;
@@ -163,6 +162,7 @@ public class GpsMainActivity extends AppCompatActivity
         setUpNavigationDrawer(savedInstanceState);
 
         loadDefaultFragmentView();
+        handleVersionChanges();
 
 
         if(!Systems.hasUserGrantedAllNecessaryPermissions(this)){
@@ -187,6 +187,21 @@ public class GpsMainActivity extends AppCompatActivity
                 EventBus.getDefault().postSticky(new CommandEvents.RequestStartStop(false));
                 logSinglePoint();
             }
+        }
+    }
+    private void handleVersionChanges() {
+        int currentVersion = BuildConfig.VERSION_CODE;
+        if (preferenceHelper.getLastVersionSeen() < currentVersion) {
+            String visibility = preferenceHelper.getSharedPreferences().getString(PreferenceNames.OPENSTREETMAP_VISIBILITY, null);
+            if (visibility != null && ("public".equals(visibility) || "private".equals(visibility))) {
+                preferenceHelper.setOSMVisibility("trackable");
+                SimpleDialog.build()
+                        .msg(R.string.osm_visibility_migration_message)
+                        .pos(R.string.ok)
+                        .cancelable(false)
+                        .show(this);
+            }
+            preferenceHelper.setLastVersionSeen(currentVersion);
         }
     }
 
@@ -792,7 +807,6 @@ public class GpsMainActivity extends AppCompatActivity
                         //Clicked on profile name
                         String newProfileName = profile.getName().getText();
                         EventBus.getDefault().post(new ProfileEvents.SwitchToProfile(newProfileName));
-                        refreshProfileIcon(profile.getName().getText());
                         return true;
                     }
                 })
@@ -846,6 +860,8 @@ public class GpsMainActivity extends AppCompatActivity
 
         materialDrawer.addItem(GpsLoggerDrawerItem.newPrimary(R.string.pref_autosend_title, R.string.pref_autosend_summary, R.drawable.autosend, 1003));
         materialDrawer.addItem(GpsLoggerDrawerItem.newPrimary(R.string.log_customurl_setup_title, null, R.drawable.customurlsender, 1020));
+        materialDrawer.addItem(GpsLoggerDrawerItem.newPrimary(R.string.http_file_upload_setup_title, null, R.drawable.customurlsender, 1021));
+        materialDrawer.addItem(GpsLoggerDrawerItem.newPrimary(R.string.log_dawarich_setup_title, null, R.drawable.dawarichsender, 1022));
         materialDrawer.addItem(GpsLoggerDrawerItem.newPrimary(R.string.dropbox_setup_title, null, R.drawable.dropbox, 1005));
         materialDrawer.addItem(GpsLoggerDrawerItem.newPrimary(R.string.google_drive_setup_title, null, R.drawable.googledrive, 1011));
         materialDrawer.addItem(GpsLoggerDrawerItem.newPrimary(R.string.sftp_setup_title, null, R.drawable.sftp, 1015));
@@ -857,8 +873,13 @@ public class GpsMainActivity extends AppCompatActivity
 
         materialDrawer.addItem(new DividerDrawerItem());
 
-        materialDrawer.addStickyFooterItem(GpsLoggerDrawerItem.newPrimary(R.string.menu_faq, null, R.drawable.helpfaq, 9000));
-        materialDrawer.addStickyFooterItem(GpsLoggerDrawerItem.newPrimary(R.string.menu_exit, null, R.drawable.exit, 9001));
+        materialDrawer.addItem(GpsLoggerDrawerItem.newPrimary(R.string.menu_faq, null, R.drawable.helpfaq, 9000));
+        materialDrawer.addItem(GpsLoggerDrawerItem.newPrimary(R.string.menu_exit, null, R.drawable.exit, 9001));
+
+        // Just adding some space
+        materialDrawer.addItem(new DividerDrawerItem());
+        materialDrawer.addItem(new DividerDrawerItem());
+        materialDrawer.addItem(new DividerDrawerItem());
 
 
         materialDrawer.setOnDrawerItemClickListener(new Drawer.OnDrawerItemClickListener() {
@@ -905,6 +926,12 @@ public class GpsMainActivity extends AppCompatActivity
                     case 1020:
                         launchPreferenceScreen(MainPreferenceActivity.PREFERENCE_FRAGMENTS.CUSTOMURL);
                         break;
+                    case 1021:
+                        launchPreferenceScreen(MainPreferenceActivity.PREFERENCE_FRAGMENTS.HTTPFILEUPLOAD);
+                        break;
+                    case 1022:
+                        launchPreferenceScreen(MainPreferenceActivity.PREFERENCE_FRAGMENTS.DAWARICH);
+                        break;
                     case 9000:
                         startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://gpslogger.app")));
                         break;
@@ -917,20 +944,6 @@ public class GpsMainActivity extends AppCompatActivity
             }
         });
 
-    }
-
-    private void refreshProfileIcon(String profileName){
-
-        ImageView imgLetter = (ImageView)drawerHeader.getView().findViewById(R.id.profiletextletter);
-        TextDrawable drawLetter = TextDrawable.builder()
-                .beginConfig()
-                .bold()
-                .textColor(ContextCompat.getColor(getApplicationContext(),R.color.golden))
-                .useFont(Typeface.SANS_SERIF)
-                .endConfig()
-                .buildRound(profileName.substring(0, 1).toUpperCase(), ContextCompat.getColor(getApplicationContext(), R.color.primaryColorLight));
-
-        imgLetter.setImageDrawable(drawLetter);
     }
 
     private void populateProfilesList() {
@@ -1007,7 +1020,6 @@ public class GpsMainActivity extends AppCompatActivity
 
         }
 
-        refreshProfileIcon(preferenceHelper.getCurrentProfileName());
 
 
     }
@@ -1231,6 +1243,7 @@ public class GpsMainActivity extends AppCompatActivity
                 return true;
             case R.id.mnuAutoSendNow:
                 forceAutoSendNow();
+                return true;
             case R.id.mnuOwnCloud:
                 uploadToOwnCloud();
                 return true;
@@ -1239,6 +1252,9 @@ public class GpsMainActivity extends AppCompatActivity
                 return true;
             case R.id.mnuCustomUrl:
                 uploadToCustomURL();
+                return true;
+            case R.id.mnuHttpFileUpload:
+                uploadToHttpFileUpload();
                 return true;
             default:
                 return true;
@@ -1250,8 +1266,12 @@ public class GpsMainActivity extends AppCompatActivity
         LOG.debug("User forced an auto send");
 
         if (preferenceHelper.isAutoSendEnabled()) {
-            Dialogs.progress(this, getString(R.string.autosend_sending));
-            EventBus.getDefault().post(new CommandEvents.AutoSend(null));
+            if (FileSenderFactory.getAvailableFileAutoSenders().isEmpty()) {
+                launchPreferenceScreen(MainPreferenceActivity.PREFERENCE_FRAGMENTS.UPLOAD);
+            } else {
+                Dialogs.progress(this, getString(R.string.autosend_sending));
+                EventBus.getDefault().post(new CommandEvents.AutoSend(null));
+            }
 
         } else {
             launchPreferenceScreen(MainPreferenceActivity.PREFERENCE_FRAGMENTS.UPLOAD);
@@ -1319,6 +1339,15 @@ public class GpsMainActivity extends AppCompatActivity
         }
 
         showFileListDialog(FileSenderFactory.getCustomUrlSender());
+    }
+
+    private void uploadToHttpFileUpload(){
+        if(!FileSenderFactory.getHttpFileUploadSender().isAvailable()){
+            launchPreferenceScreen(MainPreferenceActivity.PREFERENCE_FRAGMENTS.HTTPFILEUPLOAD);
+            return;
+        }
+
+        showFileListDialog(FileSenderFactory.getHttpFileUploadSender());
     }
 
     private void uploadToSFTP(){
@@ -1600,6 +1629,40 @@ public class GpsMainActivity extends AppCompatActivity
 
         if(!upload.success){
             LOG.error(getString(R.string.log_customurl_setup_title)
+                    + "-"
+                    + getString(R.string.upload_failure));
+
+            if(userInvokedUpload){
+                Dialogs.showError(getString(R.string.sorry), getString(R.string.upload_failure), upload.message, upload.throwable, this);
+                userInvokedUpload = false;
+            }
+        }
+    }
+
+    @EventBusHook
+    public void onEventMainThread(UploadEvents.HttpFileUpload upload){
+        LOG.debug("HTTP File Upload Event completed, success: " + upload.success);
+        Dialogs.hideProgress();
+
+        if(!upload.success){
+            LOG.error(getString(R.string.http_file_upload_setup_title)
+                    + "-"
+                    + getString(R.string.upload_failure));
+
+            if(userInvokedUpload){
+                Dialogs.showError(getString(R.string.sorry), getString(R.string.upload_failure), upload.message, upload.throwable, this);
+                userInvokedUpload = false;
+            }
+        }
+    }
+
+    @EventBusHook
+    public void onEventMainThread(UploadEvents.Dawarich upload){
+        LOG.debug("Dawarich Event completed, success: " + upload.success);
+        Dialogs.hideProgress();
+
+        if(!upload.success){
+            LOG.error(getString(R.string.log_dawarich_setup_title)
                     + "-"
                     + getString(R.string.upload_failure));
 
