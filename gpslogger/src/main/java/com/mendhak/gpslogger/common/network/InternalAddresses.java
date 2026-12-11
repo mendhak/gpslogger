@@ -1,19 +1,21 @@
 package com.mendhak.gpslogger.common.network;
 
+import java.net.Inet4Address;
+import java.net.InetAddress;
 import java.net.URI;
+import java.net.UnknownHostException;
 
 /**
  * Checks whether a URL points at the local machine or a private network, based
  * only on the literal host text. Hostnames such as example.com are not resolved
  * via DNS and therefore return false.
- *
+ * <p>
  * Used by CustomUrlManager to decide whether WorkManager needs network
- * connectivity (internal URLs can run offline).
- *
- * Internal means localhost, IPv4 loopback (127.0.0.0/8, not part of RFC 1918)
- * or the three private ranges from RFC 1918:
- * https://datatracker.ietf.org/doc/html/rfc1918
+ * connectivity (internal URLs can run offline). Internal means localhost,
+ * IPv4 loopback (127.0.0.0/8) or the three private ranges from
+ * <a href="https://datatracker.ietf.org/doc/html/rfc1918">RFC 1918</a>
  * (10.0.0.0/8, 172.16.0.0/12 and 192.168.0.0/16).
+ * Link-local 169.254.0.0/16 is not included.
  */
 public final class InternalAddresses {
 
@@ -38,16 +40,11 @@ public final class InternalAddresses {
             return true;
         }
 
-        int[] octets = ipv4(host);
-        if (octets == null) {
+        InetAddress address = numericIpv4(host);
+        if (!(address instanceof Inet4Address)) {
             return false;
         }
-        int first = octets[0];
-        int second = octets[1];
-        return first == 127
-                || first == 10
-                || (first == 172 && second >= 16 && second <= 31)
-                || (first == 192 && second == 168);
+        return address.isLoopbackAddress() || address.isSiteLocalAddress();
     }
 
     /**
@@ -62,28 +59,38 @@ public final class InternalAddresses {
         }
     }
 
-    private static int[] ipv4(String host) {
+    /**
+     * Accepts four decimal octets and nothing else, so a hostname is never passed to DNS.
+     * Leading zeros are rejected. The range itself is decided by {@link InetAddress}.
+     */
+    private static InetAddress numericIpv4(String host) {
         String[] parts = host.split("\\.", -1);
         if (parts.length != 4) {
             return null;
         }
-        int[] octets = new int[4];
+        byte[] bytes = new byte[4];
         for (int i = 0; i < 4; i++) {
             String part = parts[i];
             if (part.isEmpty() || part.length() > 3 || (part.length() > 1 && part.charAt(0) == '0')) {
                 return null;
             }
+            int value = 0;
             for (int c = 0; c < part.length(); c++) {
                 char ch = part.charAt(c);
                 if (ch < '0' || ch > '9') {
                     return null;
                 }
+                value = value * 10 + (ch - '0');
             }
-            octets[i] = Integer.parseInt(part);
-            if (octets[i] > 255) {
+            if (value > 255) {
                 return null;
             }
+            bytes[i] = (byte) value;
         }
-        return octets;
+        try {
+            return InetAddress.getByAddress(bytes);
+        } catch (UnknownHostException ignored) {
+            return null;
+        }
     }
 }

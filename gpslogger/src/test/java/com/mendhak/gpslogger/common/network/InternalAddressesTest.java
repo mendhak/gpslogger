@@ -35,6 +35,7 @@ public class InternalAddressesTest {
         assertThat("Outside 172.16.0.0/12 is not internal", InternalAddresses.isInternalUrl("http://172.32.0.1/test"), is(false));
         assertThat("Hostname is not resolved, so not internal", InternalAddresses.isInternalUrl("http://example.com/test"), is(false));
         assertThat("Leading zeros are not an internal literal", InternalAddresses.isInternalUrl("http://0010.0.0.1/test"), is(false));
+        assertThat("Link-local is not internal", InternalAddresses.isInternalUrl("http://169.254.1.1/test"), is(false));
     }
 
     @Test
