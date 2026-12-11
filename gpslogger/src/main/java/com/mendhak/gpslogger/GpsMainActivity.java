@@ -1213,51 +1213,50 @@ public class GpsMainActivity extends AppCompatActivity
 
         LOG.debug("Menu Item: " + String.valueOf(item.getTitle()));
 
-        switch (id) {
-            case R.id.mnuAnnotate:
-                annotate();
-                return true;
-            case R.id.mnuOnePoint:
-                logSinglePoint();
-                return true;
-            case R.id.mnuShare:
-                share();
-                return true;
-            case R.id.mnuOSM:
-                uploadToOpenStreetMap();
-                return true;
-            case R.id.mnuDropBox:
-                uploadToDropBox();
-                return true;
-            case R.id.mnuGoogleDrive:
-                uploadToGoogleDrive();
-                return true;
-            case R.id.mnuOpenGTS:
-                sendToOpenGTS();
-                return true;
-            case R.id.mnuFtp:
-                sendToFtp();
-                return true;
-            case R.id.mnuEmail:
-                selectAndEmailFile();
-                return true;
-            case R.id.mnuAutoSendNow:
-                forceAutoSendNow();
-                return true;
-            case R.id.mnuOwnCloud:
-                uploadToOwnCloud();
-                return true;
-            case R.id.mnuSFTP:
-                uploadToSFTP();
-                return true;
-            case R.id.mnuCustomUrl:
-                uploadToCustomURL();
-                return true;
-            case R.id.mnuHttpFileUpload:
-                uploadToHttpFileUpload();
-                return true;
-            default:
-                return true;
+        if (id == R.id.mnuAnnotate) {
+            annotate();
+            return true;
+        } else if (id == R.id.mnuOnePoint) {
+            logSinglePoint();
+            return true;
+        } else if (id == R.id.mnuShare) {
+            share();
+            return true;
+        } else if (id == R.id.mnuOSM) {
+            uploadToOpenStreetMap();
+            return true;
+        } else if (id == R.id.mnuDropBox) {
+            uploadToDropBox();
+            return true;
+        } else if (id == R.id.mnuGoogleDrive) {
+            uploadToGoogleDrive();
+            return true;
+        } else if (id == R.id.mnuOpenGTS) {
+            sendToOpenGTS();
+            return true;
+        } else if (id == R.id.mnuFtp) {
+            sendToFtp();
+            return true;
+        } else if (id == R.id.mnuEmail) {
+            selectAndEmailFile();
+            return true;
+        } else if (id == R.id.mnuAutoSendNow) {
+            forceAutoSendNow();
+            return true;
+        } else if (id == R.id.mnuOwnCloud) {
+            uploadToOwnCloud();
+            return true;
+        } else if (id == R.id.mnuSFTP) {
+            uploadToSFTP();
+            return true;
+        } else if (id == R.id.mnuCustomUrl) {
+            uploadToCustomURL();
+            return true;
+        } else if (id == R.id.mnuHttpFileUpload) {
+            uploadToHttpFileUpload();
+            return true;
+        } else {
+            return true;
         }
     }
 

@@ -495,42 +495,25 @@ public class GpsSimpleViewFragment extends GenericViewFragment implements View.O
     @Override
     public void onClick(View view) {
         Toast toast = new Toast(getActivity());
-        switch (view.getId()) {
-            case R.id.simpleview_imgSatelliteCount:
-                toast = getToast(R.string.txt_satellites);
-                break;
-            case R.id.simpleview_imgAccuracy:
-                toast = getToast(R.string.txt_accuracy);
-                break;
-
-            case R.id.simpleview_imgAltitude:
-                toast = getToast(R.string.txt_altitude);
-                break;
-
-            case R.id.simpleview_imgDirection:
-                toast = getToast(R.string.txt_direction);
-                break;
-
-            case R.id.simpleview_imgDuration:
-                toast = getToast(R.string.txt_travel_duration);
-                break;
-
-            case R.id.simpleview_imgSpeed:
-                toast = getToast(R.string.txt_speed);
-                break;
-
-            case R.id.simpleview_distance:
-                toast = getToast(R.string.txt_travel_distance);
-                break;
-
-            case R.id.simpleview_points:
-                toast = getToast(R.string.txt_number_of_points);
-                break;
-
-            case R.id.simpleview_imgLink:
-                toast = getToast(preferenceHelper.getCustomLoggingUrl());
-                break;
-
+        int id = view.getId();
+        if (id == R.id.simpleview_imgSatelliteCount) {
+            toast = getToast(R.string.txt_satellites);
+        } else if (id == R.id.simpleview_imgAccuracy) {
+            toast = getToast(R.string.txt_accuracy);
+        } else if (id == R.id.simpleview_imgAltitude) {
+            toast = getToast(R.string.txt_altitude);
+        } else if (id == R.id.simpleview_imgDirection) {
+            toast = getToast(R.string.txt_direction);
+        } else if (id == R.id.simpleview_imgDuration) {
+            toast = getToast(R.string.txt_travel_duration);
+        } else if (id == R.id.simpleview_imgSpeed) {
+            toast = getToast(R.string.txt_speed);
+        } else if (id == R.id.simpleview_distance) {
+            toast = getToast(R.string.txt_travel_distance);
+        } else if (id == R.id.simpleview_points) {
+            toast = getToast(R.string.txt_number_of_points);
+        } else if (id == R.id.simpleview_imgLink) {
+            toast = getToast(preferenceHelper.getCustomLoggingUrl());
         }
 
         int location[] = new int[2];

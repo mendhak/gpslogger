@@ -7,7 +7,7 @@ buildscript {
         }
     }
     dependencies {
-        classpath 'com.android.tools.build:gradle:8.7.1'
+        classpath 'com.android.tools.build:gradle:9.4.1'
 
         classpath 'org.jacoco:org.jacoco.core:0.8.15'
         classpath "com.moowork.gradle:gradle-node-plugin:0.13"
@@ -38,6 +38,11 @@ repositories {
 
 android {
     compileSdk 35
+
+    buildFeatures {
+        buildConfig = true
+        resValues = true
+    }
 
     defaultConfig {
         applicationId "com.mendhak.gpslogger"
