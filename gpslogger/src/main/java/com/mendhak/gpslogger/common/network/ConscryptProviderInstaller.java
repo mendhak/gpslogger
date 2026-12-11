@@ -17,21 +17,22 @@ public class ConscryptProviderInstaller {
     private static boolean installed = false;
 
     public static boolean shouldPromptUserForInstallation() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            //Android 10 has TLS 1.3 enabled.
-            return false;
-        }
+//        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+//            //Android 10 has TLS 1.3 enabled.
+//            return false;
+//        }
 
         return !installed;
     }
 
     @SuppressWarnings("unchecked")
     public static void installIfNeeded(Context context) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            //Android 10 has TLS 1.3 enabled.
-            return;
-        }
+//        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+//            //Android 10 has TLS 1.3 enabled.
+//            return;
+//        }
 
+        LOG.debug("Installed: " + installed);
         if (installed) {
             return;
         }
@@ -41,6 +42,7 @@ public class ConscryptProviderInstaller {
         //Or, the F-droid/github signatures.
         boolean signatureMatch = false;
 
+        LOG.debug("Is Package Installed: " + Systems.isPackageInstalled("com.mendhak.conscryptprovider", context));
         if (Systems.isPackageInstalled("com.mendhak.conscryptprovider", context)) {
 
             try {

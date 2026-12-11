@@ -248,4 +248,8 @@
 
     </application>
 
+    <queries>
+        <package android:name="com.mendhak.conscryptprovider" />
+    </queries>
+
 </manifest>
