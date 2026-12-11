@@ -1104,10 +1104,10 @@ public class GpsLoggingService extends Service  {
         //Check if a ridiculous distance has been travelled since previous point - could be a bad GPS jump
         if(session.getCurrentLocationInfo() != null){
             double distanceTravelled = Maths.calculateDistance(loc.getLatitude(), loc.getLongitude(), session.getCurrentLocationInfo().getLatitude(), session.getCurrentLocationInfo().getLongitude());
-            long timeDifference = (int)Math.abs(loc.getTime() - session.getCurrentLocationInfo().getTime())/1000;
+            long previousTime = session.getCurrentLocationInfo().getTime();
 
-            if( timeDifference > 0 && (distanceTravelled/timeDifference) > 357){ //357 m/s ~=  1285 km/h
-                LOG.warn(String.format("Very large jump detected - %d meters in %d sec - discarding point", (long)distanceTravelled, timeDifference));
+            if(Maths.isImplausibleJump(distanceTravelled, previousTime, loc.getTime())){
+                LOG.warn(String.format("Very large jump detected - %d meters in %d ms - discarding point", (long)distanceTravelled, Math.abs(loc.getTime() - previousTime)));
                 return;
             }
         }

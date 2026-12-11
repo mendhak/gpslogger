@@ -57,6 +57,22 @@ public class Maths {
     }
 
     /**
+     * Whether moving the given distance between two fix times would mean a speed above
+     * 357 m/s (about 1285 km/h), which is treated as a bad GPS jump.
+     * The time difference is kept in milliseconds so fixes less than a second apart, or
+     * more than 24.8 days apart, are still checked. Fixes with the same time are not.
+     *
+     * @param distanceMeters The distance between the two fixes in meters
+     * @param timeMillis1    The first fix's time in milliseconds
+     * @param timeMillis2    The second fix's time in milliseconds
+     * @return true if the implied speed is above 357 m/s
+     */
+    public static boolean isImplausibleJump(double distanceMeters, long timeMillis1, long timeMillis2) {
+        double seconds = Math.abs(timeMillis2 - timeMillis1) / 1000.0;
+        return seconds > 0 && (distanceMeters / seconds) > 357;
+    }
+
+    /**
      * Converts given meters/second to nautical mile/hour.
      *
      * @param mps meters per second
