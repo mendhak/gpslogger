@@ -40,6 +40,7 @@ public class CustomUrlManager extends FileSender {
     @Override
     public void uploadFile(List<File> files) {
         boolean foundFileToSend = false;
+        boolean requiresNetwork = !InternalAddresses.isInternalUrl(preferenceHelper.getCustomLoggingUrl());
         for (File f : files) {
             if (f.getName().endsWith(".csv")) {
                 foundFileToSend = true;
@@ -51,7 +52,7 @@ public class CustomUrlManager extends FileSender {
                     put("callbackType", "customurl");
                 }};
 
-                Systems.startWorkManagerRequest(CustomUrlWorker.class, dataMap, tag);
+                Systems.startWorkManagerRequest(CustomUrlWorker.class, dataMap, tag, requiresNetwork);
 
             }
         }
