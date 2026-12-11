@@ -400,6 +400,14 @@ public class StringsTest {
     }
 
     @Test
+    public void getDegreesDecimalMinutes_MinutesRoundUpTo60_RollsOverToNextDegree(){
+        assertThat("Minutes that round up to 60 roll over to the next degree",
+                Strings.getDegreesDecimalMinutes(45.9999995d, true), is("46° 0.0' N"));
+        assertThat("Minutes that round up to 60 roll over to the next degree",
+                Strings.getDegreesDecimalMinutes(-73.9999995d, false), is("74° 0.0' W"));
+    }
+
+    @Test
     public void getDecimalDegrees_BasicLatitude(){
         double lat = 59.28392417439d;
         String expected = "59" + getDecimalSeparator() + "283924";
