@@ -8,6 +8,7 @@ import com.mendhak.gpslogger.common.PreferenceHelper;
 import com.mendhak.gpslogger.common.SerializableLocation;
 import com.mendhak.gpslogger.common.Strings;
 import com.mendhak.gpslogger.common.Systems;
+import com.mendhak.gpslogger.common.network.InternalAddresses;
 import com.mendhak.gpslogger.common.slf4j.Logs;
 import com.mendhak.gpslogger.loggers.csv.CSVFileLogger;
 import com.mendhak.gpslogger.loggers.customurl.CustomUrlRequest;
@@ -39,6 +40,7 @@ public class CustomUrlManager extends FileSender {
     @Override
     public void uploadFile(List<File> files) {
         boolean foundFileToSend = false;
+        boolean requiresNetwork = !InternalAddresses.isInternalUrl(preferenceHelper.getCustomLoggingUrl());
         for (File f : files) {
             if (f.getName().endsWith(".csv")) {
                 foundFileToSend = true;
@@ -50,7 +52,7 @@ public class CustomUrlManager extends FileSender {
                     put("callbackType", "customurl");
                 }};
 
-                Systems.startWorkManagerRequest(CustomUrlWorker.class, dataMap, tag);
+                Systems.startWorkManagerRequest(CustomUrlWorker.class, dataMap, tag, requiresNetwork);
 
             }
         }
@@ -163,8 +165,8 @@ public class CustomUrlManager extends FileSender {
             put("callbackType", "customurl");
         }};
 
-        Systems.startWorkManagerRequest(CustomUrlWorker.class, dataMap, tag);
-
+        boolean requiresNetwork = !InternalAddresses.isInternalUrl(url);
+        Systems.startWorkManagerRequest(CustomUrlWorker.class, dataMap, tag, requiresNetwork);
     }
 
     private String getFormattedTextblock(String textToFormat, SerializableLocation loc) throws Exception {

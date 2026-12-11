@@ -324,32 +324,53 @@ public class Systems {
      * @return
      */
     public static void startWorkManagerRequest(Class workerClass, HashMap<String, Object> dataMap, String tag) {
-        startWorkManagerRequest(workerClass, dataMap, tag, ExistingWorkPolicy.REPLACE);
+        startWorkManagerRequest(workerClass, dataMap, tag, true, ExistingWorkPolicy.REPLACE);
+    }
+
+    public static void startWorkManagerRequest(Class workerClass, HashMap<String, Object> dataMap, String tag, boolean requiresNetwork) {
+        startWorkManagerRequest(workerClass, dataMap, tag, requiresNetwork, ExistingWorkPolicy.REPLACE);
     }
 
     public static void startWorkManagerRequest(Class workerClass, HashMap<String, Object> dataMap, String tag, ExistingWorkPolicy existingWorkPolicy) {
+        startWorkManagerRequest(workerClass, dataMap, tag, true, existingWorkPolicy);
+    }
 
+    /**
+     * @param requiresNetwork when true, the work waits for a validated internet connection.
+     *                        When false, it does not, so a private custom URL can use a local
+     *                        link that has no internet access. Send-on-Wi-Fi-only still waits
+     *                        for Wi-Fi in either case, without adding an internet check to the
+     *                        private URL.
+     * @param existingWorkPolicy how WorkManager treats an already enqueued request with the same tag
+     */
+    public static void startWorkManagerRequest(Class workerClass, HashMap<String, Object> dataMap, String tag, boolean requiresNetwork, ExistingWorkPolicy existingWorkPolicy) {
         androidx.work.Data data = new Data.Builder().putAll(dataMap).build();
 
-        NetworkRequest.Builder builder = new NetworkRequest.Builder();
-        builder.addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET);
-        if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.M){
-            builder.addCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED);
-        }
-        if(PreferenceHelper.getInstance().shouldAutoSendOnWifiOnly()){
-            builder.addTransportType(NetworkCapabilities.TRANSPORT_WIFI);
-        }
-        NetworkRequest networkRequest = builder.build();
+        Constraints.Builder constraintsBuilder = new Constraints.Builder();
+        boolean wifiOnly = PreferenceHelper.getInstance().shouldAutoSendOnWifiOnly();
 
+        if (requiresNetwork || wifiOnly) {
+            NetworkRequest.Builder builder = new NetworkRequest.Builder();
+            if (requiresNetwork) {
+                builder.addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET);
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                    builder.addCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED);
+                }
+            }
+            if (wifiOnly) {
+                builder.addTransportType(NetworkCapabilities.TRANSPORT_WIFI);
+            }
+            NetworkType networkType = wifiOnly ? NetworkType.UNMETERED : NetworkType.CONNECTED;
+            NetworkRequest networkRequest = builder.build();
 
-        Constraints constraints = new Constraints.Builder()
-                .setRequiredNetworkRequest(networkRequest, PreferenceHelper.getInstance().shouldAutoSendOnWifiOnly() ? NetworkType.UNMETERED: NetworkType.CONNECTED)
-                .setRequiredNetworkType(PreferenceHelper.getInstance().shouldAutoSendOnWifiOnly() ? NetworkType.UNMETERED: NetworkType.CONNECTED)
-                .build();
+            constraintsBuilder
+                    .setRequiredNetworkRequest(networkRequest, networkType)
+                    .setRequiredNetworkType(networkType);
+        }
 
         OneTimeWorkRequest workRequest = new OneTimeWorkRequest
                 .Builder(workerClass)
-                .setConstraints(constraints)
+                .setConstraints(constraintsBuilder.build())
                 .setInitialDelay(1, java.util.concurrent.TimeUnit.SECONDS)
                 .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 30, java.util.concurrent.TimeUnit.SECONDS)
                 .setInputData(data)
