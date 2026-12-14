@@ -60,8 +60,8 @@ public final class InternalAddresses {
     }
 
     /**
-     * Accepts four decimal octets and nothing else, so a hostname is never passed to DNS.
-     * Leading zeros are rejected. The range itself is decided by {@link InetAddress}.
+     * Parse IP without external dependencies or DNS lookups to allow for
+     * offline/restricted usage.
      */
     private static InetAddress numericIpv4(String host) {
         String[] parts = host.split("\\.", -1);
