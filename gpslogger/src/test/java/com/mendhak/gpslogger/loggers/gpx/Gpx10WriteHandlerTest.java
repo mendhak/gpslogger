@@ -9,11 +9,14 @@ import com.mendhak.gpslogger.loggers.MockLocations;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.mockito.junit.MockitoJUnitRunner;
+import org.w3c.dom.Document;
 
 import java.io.File;
 import java.io.FileWriter;
 import java.nio.file.Files;
 import java.util.Date;
+
+import javax.xml.parsers.DocumentBuilderFactory;
 
 import static org.hamcrest.CoreMatchers.is;
 import static org.hamcrest.MatcherAssert.assertThat;
@@ -167,6 +170,22 @@ public class Gpx10WriteHandlerTest {
         assertThat("File should contain two track segments", fileContent.split("</trkseg>").length, is(2));
 
 
+    }
+
+
+    @Test
+    public void Run_FileNameWithAmpersand_TrackNameIsEscaped() throws Exception {
+
+        File gpxFile = new File(Files.createTempDirectory("gpx").toFile(), "Bike & Walk.gpx");
+        Location loc = MockLocations.builder("MOCK", 12.193, 19.111).build();
+
+        new Gpx10WriteHandler("2011-09-17T18:45:33Z", gpxFile, loc, false).run();
+        new Gpx10WriteHandler("2011-09-17T18:45:43Z", gpxFile, loc, false).run();
+
+        Document gpx = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(gpxFile);
+
+        assertThat("Track name is the file name", gpx.getElementsByTagName("name").item(0).getTextContent(), is("Bike & Walk"));
+        assertThat("Both points are in the file", gpx.getElementsByTagName("trkpt").getLength(), is(2));
     }
 
 
