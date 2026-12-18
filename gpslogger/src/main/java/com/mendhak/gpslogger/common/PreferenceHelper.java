@@ -856,19 +856,26 @@ public class PreferenceHelper {
      * Stored as the name of one of the android.location.LocationRequest.QUALITY_* constants,
      * which is converted to its int value here.
      */
-    @ProfilePreference(name = PreferenceNames.FUSED_QUALITY)
     public int getFusedQuality(){
-        String quality = prefs.getString(PreferenceNames.FUSED_QUALITY,
-                "QUALITY_BALANCED_POWER_ACCURACY");
-        switch (quality) {
+        switch (getFusedQualityName()) {
             case "QUALITY_LOW_POWER":
+            case "104": // profiles saved before the name was used held the int value
                 return android.location.LocationRequest.QUALITY_LOW_POWER;
             case "QUALITY_HIGH_ACCURACY":
+            case "100":
                 return android.location.LocationRequest.QUALITY_HIGH_ACCURACY;
             default:
-                // BALANCED_POWER_ACCURACY, or anything unexpected (e.g. leftover numeric values)
+                // BALANCED_POWER_ACCURACY, or anything unexpected
                 return android.location.LocationRequest.QUALITY_BALANCED_POWER_ACCURACY;
         }
+    }
+
+    /**
+     * The stored name of the fused quality, which is what profiles save and load.
+     */
+    @ProfilePreference(name = PreferenceNames.FUSED_QUALITY)
+    public String getFusedQualityName(){
+        return prefs.getString(PreferenceNames.FUSED_QUALITY, "QUALITY_BALANCED_POWER_ACCURACY");
     }
 
     public void setFusedQuality(String quality){
