@@ -1,5 +1,8 @@
-* Stability/improvements to dawarich logger
-* Ability to add a certificate chain file
-* Bugfix: memory leak when 'gps on' between fixes
-* Bugfix: heartbeat will now ignore distance filter
-* Bugfix: heartbeat will be attempted once
+* Heartbeat will only attempt once instead of trying forever
+* Allow certificate chain file in trust store
+* Dawarich logger improvements
+* Internal IP custom URLs doesn't require internet
+* Experimental: Conscrypt Provider can be used with current Android versions, to allow PQC
+* Jump filter uses milliseconds for better accuracy
+* Decimal minutes display to roll over to next degree
+* GnssStatus callback registered once
