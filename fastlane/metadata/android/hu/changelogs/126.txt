@@ -1,4 +1,4 @@
-* Kísérleti: Új Megjegyzés gomb nézet. Nyomja meg hosszan az üzenet és a szín szerkesztéséhez.
-* Egyéni URL és a Megjegyzés beviteli mezők most tördelik a szöveget, így könnyebben látható, hogy mit ír be. Az újsorok eltávolításra kerülnek.
+* Kísérleti: Új Hely név gomb nézet. Nyomja meg hosszan az üzenet és a szín szerkesztéséhez.
+* Egyéni URL és a Hely név beviteli mezők most tördelik a szöveget, így könnyebben látható, hogy mit ír be. Az újsorok eltávolításra kerülnek.
 * A GPSLogger állapotközvetítése mostantól tartalmazza az időtartam és a távolság értékeket.
 * Kompatibilitást érintő változás: a tévesen elnevezett emailAlarm intent új neve immediateautosend. Használja fájlfeltöltések kezdeményezésére.
