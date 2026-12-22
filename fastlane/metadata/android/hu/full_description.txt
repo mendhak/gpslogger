@@ -11,7 +11,7 @@ További információ: <a href="https://gpslogger.app">https://gpslogger.app</a>
 <li>GPX, KML, CSV, NMEA és CSV formátumba tud menteni. Egyéni URL-re vagy csak a képernyőre is menthet.</li>
 <li>GPX-pontokat nyomvonalként és nyomvonalszakaszként is naplózza</li>
 <li>Sebességet, irányt és magasságot is naplózza, ha van elérhető adat</li>
-<li>Adjon hozzá leírást egy ponthoz a megjegyzés menü segítségével, rendszer útpontként adja hozzá</li>
+<li>Adjon leírást egy ponthoz a hely nevek menü segítségével, rendszer nyomvonal pontként adja hozzá</li>
 <li>Beállítható a pontok közötti időintervallum</li>
 <li>Állítson be minimális távolságszűrőt vagy pontosságszűrőt</li>
 <li>Értesítési ikon koordinátákkal és gyors műveletekkel</li>

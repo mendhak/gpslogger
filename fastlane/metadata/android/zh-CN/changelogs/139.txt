@@ -1,5 +1,8 @@
-提升 dawarich 记录器（logger）的稳定性/进行相关改进
-支持添加证书链文件（certificate chain file）
-错误修复：修复在两次定位之间开启 'gps on' 时的内存泄漏问题
-错误修复：心跳（heartbeat）现在将忽略距离过滤器（distance filter）
-错误修复：心跳将只会尝试一次
+心跳只会尝试一次，而非永久尝试
+允许信任库中的证书链文件
+Dawarich 记录器（logger）提升
+局域网 IP 的自定义 URL 将无需互联网连接
+试验功能：当前安卓版本可以使用 Conscrypt 以兼容后量子密码学
+跳转过滤使用毫秒以提升精度
+十进制分钟数显示跳到下一度
+GnssStatus 回调只注册一次

@@ -1,5 +1,8 @@
-* Stabilita/vylepšenia pre dawarich logger
-* Možnosť pridať súbor reťazca certifikátov
-* Oprava chyby: únik z pamäte ak je aktívne 'gps on' medzi opravami
-* Oprava chýb: tep neberie do úvahy filter pre vzdialenosť
-* Oprava chýb: jeden pokus o zistenie tepu
+* Snímanie tepu vykoná iba jeden pokus, namiesto neustálych pokusov
+* Povolenie súboru cert, reťazca v dôveryhodnom úložisku
+* Vylepšenia zaznamenávača Dawarich
+* Používateľské URL s internou IP nevyžadujú internet
+* Experimentálne: poskytovateľ Conscrypt sa dá používať s aktuálnymi verziami Android; pre povolenie PQC
+* Filter preskočenia využíva ms, kvôli lepšej presnosti
+* Zobrazenie minút v desatinnom formáte, na prechod do ďalšieho stupňa
+* Spätné volanie GnssStatus zaregistrované jedenkrát
