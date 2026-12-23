@@ -10,6 +10,7 @@ import org.junit.runner.RunWith;
 import org.mockito.junit.MockitoJUnitRunner;
 
 import java.net.URL;
+import java.util.Locale;
 
 import static org.hamcrest.CoreMatchers.containsString;
 import static org.hamcrest.CoreMatchers.is;
@@ -121,6 +122,22 @@ public class OpenGTSManagerTest {
         OpenGTSManager client = new OpenGTSManager(pm);
         URL url = new URL("http://example.com:9001/?id=99&dev=99&acct=ACCT&batt=0&code=0xF020&alt=0.0&gprmc=$GPRMC,192429,A,5121.47965,N,011.71463,W,0.000000,0.000000,050316,,*02");
         assertThat("URL Generated from basic location",  OpenGTSManager.getUrl("99","ACCT",sloc,"http","","example.com",9001, 0).toString() , is(url.toString()));
+    }
+
+
+    @Test
+    public void getUrl_PersianLocale_UsesAsciiDigits() {
+
+        Location loc = MockLocations.builder("GPS", 51.3579941, -0.1952438).withTime(1457205869949l).withAccuracy(20).build();
+        SerializableLocation sloc = new SerializableLocation(loc);
+
+        Locale defaultLocale = Locale.getDefault();
+        try {
+            Locale.setDefault(new Locale("fa"));
+            assertThat("Port, time and date use ASCII digits",  OpenGTSManager.getUrl("99","ACCT",sloc,"http","","example.com",9001, 0) , is("http://example.com:9001/?id=99&dev=99&acct=ACCT&batt=0&code=0xF020&alt=0.0&gprmc=$GPRMC,192429,A,5121.47965,N,011.71463,W,0.000000,0.000000,050316,,*02"));
+        } finally {
+            Locale.setDefault(defaultLocale);
+        }
     }
 
 

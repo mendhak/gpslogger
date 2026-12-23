@@ -159,13 +159,13 @@ public class OpenGTSManager extends FileSender {
 
 
     public static String getNmeaGprmcTime(Date dateToFormat) {
-        SimpleDateFormat sdf = new SimpleDateFormat("HHmmss");
+        SimpleDateFormat sdf = new SimpleDateFormat("HHmmss", Locale.US);
         sdf.setTimeZone(TimeZone.getTimeZone("UTC"));
         return sdf.format(dateToFormat);
     }
 
     public static String getNmeaGprmcDate(Date dateToFormat) {
-        SimpleDateFormat sdf = new SimpleDateFormat("ddMMyy");
+        SimpleDateFormat sdf = new SimpleDateFormat("ddMMyy", Locale.US);
         sdf.setTimeZone(TimeZone.getTimeZone("UTC"));
         return sdf.format(dateToFormat);
     }
@@ -217,7 +217,7 @@ public class OpenGTSManager extends FileSender {
             path = path.replaceFirst("/","");
         }
 
-        return String.format("%s://%s:%d/%s?%s",communication.toLowerCase(),server,port,path,getQuery(qparams));
+        return String.format(Locale.US, "%s://%s:%d/%s?%s",communication.toLowerCase(),server,port,path,getQuery(qparams));
 
     }
 
