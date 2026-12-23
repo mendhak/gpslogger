@@ -33,6 +33,7 @@ import java.io.FileInputStream;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.TimeZone;
 
 /**
@@ -44,7 +45,7 @@ import java.util.TimeZone;
  */
 public class GpxReader {
 
-    private static final SimpleDateFormat gpxDate = new SimpleDateFormat(Strings.getIsoDateTimeFormat());
+    private static final SimpleDateFormat gpxDate = new SimpleDateFormat(Strings.getIsoDateTimeFormat(), Locale.US);
 
     public static List<SerializableLocation> getPoints(File gpxFile) throws Exception {
         List<SerializableLocation> points;
@@ -123,7 +124,7 @@ public class GpxReader {
     }
 
     public static SimpleDateFormat getDateTimeWithOffsetFormatter() {
-        SimpleDateFormat sdf = new SimpleDateFormat(Strings.getIsoDateTimeWithOffsetFormat());
+        SimpleDateFormat sdf = new SimpleDateFormat(Strings.getIsoDateTimeWithOffsetFormat(), Locale.US);
         return sdf;
     }
 

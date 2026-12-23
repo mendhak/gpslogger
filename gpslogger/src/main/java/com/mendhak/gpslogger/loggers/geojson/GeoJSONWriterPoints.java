@@ -13,6 +13,7 @@ import org.slf4j.Logger;
 import java.io.File;
 import java.io.IOException;
 import java.io.RandomAccessFile;
+import java.util.Locale;
 
 import de.greenrobot.event.EventBus;
 
@@ -83,7 +84,7 @@ public class GeoJSONWriterPoints implements Runnable {
      */
     @NonNull
     protected String getString(boolean append) {
-        String coords = String.format(COORD_TEMPLATE, location.getLongitude(), location.getLatitude());
+        String coords = String.format(Locale.US, COORD_TEMPLATE, location.getLongitude(), location.getLatitude());
         StringBuilder value = new StringBuilder();
         if (append) {
             value.append(DIVIDER);
@@ -94,25 +95,25 @@ public class GeoJSONWriterPoints implements Runnable {
         StringBuilder attributes = new StringBuilder();
         attributes.append("\"time\":\"").append(dateTimeString).append("\"");
         attributes.append(String.format(ATTRIBUTE_TEMPLATE, "provider", location.getProvider()));
-        attributes.append(String.format(NUMERIC_ATTRIBUTE_TEMPLATE, "time_long", location.getTime()));
+        attributes.append(String.format(Locale.US, NUMERIC_ATTRIBUTE_TEMPLATE, "time_long", location.getTime()));
         if (!Strings.isNullOrEmpty(desc)) {
             attributes.append(String.format(ATTRIBUTE_TEMPLATE, "description", Strings.cleanDescriptionForJson(desc)));
         }
         if (location.hasAccuracy()) {
-            attributes.append(String.format(NUMERIC_ATTRIBUTE_TEMPLATE, "accuracy", location.getAccuracy()));
+            attributes.append(String.format(Locale.US, NUMERIC_ATTRIBUTE_TEMPLATE, "accuracy", location.getAccuracy()));
         }
         if (location.hasAltitude()) {
-            attributes.append(String.format(NUMERIC_ATTRIBUTE_TEMPLATE, "altitude", location.getAltitude()));
+            attributes.append(String.format(Locale.US, NUMERIC_ATTRIBUTE_TEMPLATE, "altitude", location.getAltitude()));
         }
         if (location.hasBearing()) {
-            attributes.append(String.format(NUMERIC_ATTRIBUTE_TEMPLATE, "bearing", location.getBearing()));
+            attributes.append(String.format(Locale.US, NUMERIC_ATTRIBUTE_TEMPLATE, "bearing", location.getBearing()));
         }
         if (location.hasSpeed()) {
-            attributes.append(String.format(NUMERIC_ATTRIBUTE_TEMPLATE, "speed", location.getSpeed()));
+            attributes.append(String.format(Locale.US, NUMERIC_ATTRIBUTE_TEMPLATE, "speed", location.getSpeed()));
         }
 
         extra = attributes.toString();
-        value.append(String.format(TEMPLATE,
+        value.append(String.format(Locale.US, TEMPLATE,
                 extra,
                 coords)).append(TRAILER);
         return value.toString();
