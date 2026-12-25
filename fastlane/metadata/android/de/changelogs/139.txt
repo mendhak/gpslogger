@@ -1,5 +1,8 @@
-* Stabilität/Verbesserungen am Dawarich-Logger
-* Möglichkeit, eine Zertifikatsketten-Datei hinzuzufügen
-* Bugfix: Speicherleck bei „GPS ein“ zwischen Positionsbestimmungen
-* Bugfix: Heartbeat ignoriert nun den Entfernungsfilter
-* Bugfix: Es wird einmal versucht, einen Heartbeat zu senden
+* Heartbeat-Versuch wird nur einmal statt endlos wiederholt.
+* Zertifikatsketten-Datei im Trust Store zulassen
+* Dawarich-Logger verbessert
+* Benutzerdefinierte URLs mit interner IP erfordern kein Internet
+* Experimentell: Der Conscrypt-Provider kann mit aktuellen Android-Versionen verwendet werden, um PQC zu ermöglichen
+* Sprungfilter verwendet Millisekunden für höhere Genauigkeit
+* Anzeige von Dezimalminuten wird auf die nächste Stufe umgestellt
+* GnssStatus-Callback wird einmalig registriert
