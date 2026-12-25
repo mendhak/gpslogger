@@ -176,7 +176,7 @@
     <string name="dropbox_setup_title">Dropbox</string>
     <string name="dropbox_authorize_description">Um Dropbox-Funktionen nutzen zu können, müssen Sie GPSLogger berechtigen, Dateien in Ihr Konto hochzuladen.</string>
     <string name="dropbox_unauthorize_description">Sie sind für Dropbox berechtigt. Die Dateien werden nach „Apps\\GPSLogger for Android“ hochgeladen. Sie können bei Bedarf die Verbindung von GPSLogger zu Ihrer Dropbox trennen.</string>
-    <string name="dropbox_couldnotauthorize">Dropbox-Anmeldung fehlgeschlagen, bitte probiere es später noch einmal</string>
+    <string name="dropbox_couldnotauthorize">Dropbox-Anmeldung fehlgeschlagen, bitte probieren Sie es später noch einmal</string>
     <string name="owncloud_setup_title">ownCloud</string>
     <string name="owncloud_server_summary">ownCloud - Basis-URL</string>
     <string name="owncloud_directory_summary">Ordner, der auf ownCloud-Server verwendet werden soll. Stellen Sie sicher, dass der Ordner vorhanden ist.</string>
@@ -201,12 +201,12 @@
     <string name="menu_autosend_now">Jetzt automatisch senden</string>
     <string name="autosend_sending">Automatisch senden</string>
     <string name="summary_autosend">Automatisches Senden:</string>
-    <string name="pref_autosend_title">Automat. Hochladen &amp; Senden</string>
+    <string name="pref_autosend_title">Automatisches Hochladen &amp; Senden</string>
     <string name="pref_autosend_summary">Sendeziele und Regeln konfigurieren</string>
     <string name="shortcut_start">Starten</string>
     <string name="shortcut_stop">Anhalten</string>
     <string name="shortcut_pickaction">Aktion auswählen</string>
-    <string name="log_opengts_title">Protokoll an einem OpenGTS-Server senden</string>
+    <string name="log_opengts_title">Protokoll an einen OpenGTS-Server senden</string>
     <string name="log_opengts_summary">Sendet GPRMC-Daten an einen Online-OpenGTS-Server.</string>
     <string name="opengts_setup_title">OpenGTS</string>
     <string name="autoopengts_server_category">OpenGTS-Einstellungen</string>
