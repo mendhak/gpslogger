@@ -404,14 +404,10 @@
     <string name="significant_motion_bypass_interval_summary">Bei längeren Zeiträumen ohne nennenswerte Bewegung wird die Überprüfung gelegentlich übersprungen und dennoch ein Herzschlagprotokoll gemäß diesem Intervall erstellt. Bei einem Wert von weniger als 1 Minute wird das Intervall deaktiviert.</string>
     <string name="http_file_upload_http_headers">HTTP-Header</string>
     <string name="app_name_debug">GPSLogger DEV</string>
-    <string name="dawarich_bulk_min_title">Mindestpositionen je Sammelupload</string>
-    <string name="dawarich_bulk_min_summary">Mindestanzahl an Positionen die benötigt wird, bevor ein Sammelupload
-        stattfindet (es wird bis zum Erreichen gewartet)
-    </string>
-    <string name="dawarich_bulk_max_title">Maximalpositionen je Sammelupload</string>
-    <string name="dawarich_bulk_max_summary">Maximalanzahl an Positionen, welche mit einer Sammelanfrage gesendet
-        werden
-    </string>
+    <string name="dawarich_bulk_min_title">Mindestanzahl an Standorten für Massen-Upload</string>
+    <string name="dawarich_bulk_min_summary">Mindestanzahl an Standorten für ein Massen-Upload (wartet bis zum Erreichen dieser Anzahl, bevor übermittelt wird)</string>
+    <string name="dawarich_bulk_max_title">Maximale Anzahl an Standorten für Massen-Upload</string>
+    <string name="dawarich_bulk_max_summary">Maximale Anzahl an Standorten, die in einer einzigen Massen-Upload-Anfrage gesendet werden</string>
     <string name="log_dawarich_setup_title">Dawarich</string>
     <string name="log_dawarich_title">In eine Dawarich-Instanz protokollieren</string>
     <string name="log_dawarich_summary_detailed">Sendet die aufgezeichnete Position an eine definierte Dawarich-Instanz</string>
