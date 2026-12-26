@@ -44,7 +44,7 @@
     <string name="error_connection">Verbindungsfehler. Bitte prüfen Sie Ihre Telefoneinstellungen.</string>
     <string name="seconds"> Sekunde(n)</string>
     <string name="minutes"> Minute(n)</string>
-    <string name="hours">Stunden</string>
+    <string name="hours"> Stunden</string>
     <string name="gpsprovider_unavailable">Kein GPS-Anbieter verfügbar. Bitte überprüfen Sie Ihre Einstellungen für Standortdienste und aktivieren Sie einen Dienst für die Standortbestimmung.    </string>
     <string name="started">Gestartet</string>
     <string name="providername_gps">GPS-Satelliten</string>
@@ -84,7 +84,7 @@
     <string name="time_halfhour">½ Stunde</string>
     <string name="time_oneandhalfhours">1 ½ Stunden</string>
     <string name="time_twoandhalfhours">2 ½ Stunden</string>
-    <string name="time_hms_format" formatted="false">%sst %sm %ss</string>
+    <string name="time_hms_format" formatted="false">%s h %s m %s s</string>
     <string name="accuracy_within" formatted="false">Im Umkreis von %s %s</string>
     <!-- Settings activity -->
     <string name="settings_distance_in_meters">Entfernung in Metern</string>
@@ -100,7 +100,7 @@
     <string name="log_kml_summary">Aufzeichnen von Orten in eine KML v2.2-Datei</string>
     <string name="log_plain_text_title">In eine CSV-Datei protokollieren</string>
     <string name="log_plain_text_csv_field_delimiter">CSV-Feldtrennzeichen</string>
-    <string name="log_plain_text_decimal_comma">Komma (,) als Dezimaltrennzeichen anstelle von Punkt (.) verwenden</string>
+    <string name="log_plain_text_decimal_comma">Komma (,) als Dezimaltrennzeichen anstelle eines Punktes (.) verwenden</string>
     <string name="log_plain_text_summary">Aufzeichnen von Orten in eine CSV-Datei</string>
     <string name="log_json_title">In eine GeoJSON-Datei protokollieren</string>
     <string name="log_json_summary">Aufzeichnen von Orten in eine GeoJSON-Datei</string>
@@ -329,7 +329,7 @@
     <string name="gpslogger_permissions_rationale_message_location_background"><![CDATA[<b>Jederzeit zulassen</b> – Erlaubt dieser App, Standortaktualisierungen zu empfangen, wenn sie im Hintergrund ausgeführt wird. ]]></string>
     <string name="gpslogger_permissions_rationale_message_battery_optimization"><![CDATA[<b>Akkuoptimierung ignorieren</b> – Erlaubt dieser App, im Hintergrund zu laufen, indem die Akkuoptimierung reduziert wird. ]]></string>
     <string name="gpslogger_permissions_permanently_denied"><![CDATA[Sie haben eine oder mehrere Berechtigungen abgelehnt, die diese App benötigt. Sie müssen die App neu starten oder in den Systemeinstellungen diese Berechtigungen erteilen. <br /><br />Wenn Sie die Berechtigungen permanent abgelehnt haben, können Sie diese in den Systemeinstellungen zurücksetzen. ]]></string>
-    <string name="gpslogger_permissions_background_location"><![CDATA[Damit GPSLogger im Hintergrund laufen kann, müssen Sie ihm eine zusätzliche Berechtigung erteilen. Auf dem nächsten Bildschirm wählen Sie bitte: ]]></string>
+    <string name="gpslogger_permissions_background_location"><![CDATA[Damit GPSLogger im Hintergrund laufen kann, müssen Sie der App eine zusätzliche Berechtigung erteilen. Auf dem nächsten Bildschirm wählen Sie bitte:]]></string>
     <string name="privacy_policy">Datenschutzbestimmungen</string>
     <string name="debuglog_attach_to_email">Fehlerprotokolldatei an E-Mail anhängen</string>
     <string name="debuglog_attach_to_email_summary">Die Fehlerprotokolldatei wird zusammen mit anderen Diagnoseinformationen an die E-Mail angehängt</string>
@@ -385,7 +385,7 @@
     <string name="txt_speed_kph">Geschwindigkeit (in km/h):</string>
     <string name="hide_notification_from_lock_screen">Benachrichtigung auf dem Sperrbildschirm ausblenden</string>
     <string name="prompt_for_details_when_logging_starts">Bei Beginn der Aufzeichnung nach Details fragen</string>
-    <string name="started_at">Gestartet am</string>
+    <string name="started_at">gestartet am</string>
     <string name="gpslogger_permissions_rationale_message_notification"><![CDATA[<b>Benachrichtigungen</b> – Erlaubt die Anzeige einer Benachrichtigung. Dies hilft dabei, den Protokollierungsdienst aufrechtzuerhalten. ]]></string>
     <string name="passive_filter_time_title">Aktualisierungsintervall für passive Standorte</string>
     <string name="passive_filter_time_summary">Reduzieren Sie redundante passive Standortaktualisierungen, indem Sie das minimale Erfassungsintervall (in Sekunden) anpassen.</string>
