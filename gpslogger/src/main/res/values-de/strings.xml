@@ -42,9 +42,9 @@
     <string name="meters"> Meter</string>
     <string name="error">Fehler</string>
     <string name="error_connection">Verbindungsfehler. Bitte prüfen Sie Ihre Telefoneinstellungen.</string>
-    <string name="seconds">Sekunde(n)</string>
+    <string name="seconds"> Sekunde(n)</string>
     <string name="minutes"> Minute(n)</string>
-    <string name="hours">Stunden</string>
+    <string name="hours"> Stunden</string>
     <string name="gpsprovider_unavailable">Kein GPS-Anbieter verfügbar. Bitte überprüfen Sie Ihre Einstellungen für Standortdienste und aktivieren Sie einen Dienst für die Standortbestimmung.    </string>
     <string name="started">Gestartet</string>
     <string name="providername_gps">GPS-Satelliten</string>
@@ -84,7 +84,7 @@
     <string name="time_halfhour">½ Stunde</string>
     <string name="time_oneandhalfhours">1 ½ Stunden</string>
     <string name="time_twoandhalfhours">2 ½ Stunden</string>
-    <string name="time_hms_format" formatted="false">%sst %sm %ss</string>
+    <string name="time_hms_format" formatted="false">%s h %s m %s s</string>
     <string name="accuracy_within" formatted="false">Im Umkreis von %s %s</string>
     <!-- Settings activity -->
     <string name="settings_distance_in_meters">Entfernung in Metern</string>
@@ -100,7 +100,7 @@
     <string name="log_kml_summary">Aufzeichnen von Orten in eine KML v2.2-Datei</string>
     <string name="log_plain_text_title">In eine CSV-Datei protokollieren</string>
     <string name="log_plain_text_csv_field_delimiter">CSV-Feldtrennzeichen</string>
-    <string name="log_plain_text_decimal_comma">Komma (,) als Dezimaltrennzeichen anstelle von Punkt (.) verwenden</string>
+    <string name="log_plain_text_decimal_comma">Komma (,) als Dezimaltrennzeichen anstelle eines Punktes (.) verwenden</string>
     <string name="log_plain_text_summary">Aufzeichnen von Orten in eine CSV-Datei</string>
     <string name="log_json_title">In eine GeoJSON-Datei protokollieren</string>
     <string name="log_json_summary">Aufzeichnen von Orten in eine GeoJSON-Datei</string>
@@ -145,8 +145,8 @@
     <string name="autoemail_smtp_testemail">E-Mail-Funktion testen</string>
     <string name="autoemail_test">Eine Testnachricht mit den o. g. Einstellungen senden</string>
     <string name="autoemail_sendingtest">Testnachricht wird gesendet</string>
-    <string name="autoemail_testresult_success">Nachricht wurde gesendet</string>
-    <string name="fix_obtained">Position abgerufen</string>
+    <string name="autoemail_testresult_success">E-Mail gesendet</string>
+    <string name="fix_obtained">Korrektur erhalten</string>
     <string name="started_waiting">GPS zur Positionsbestimmung gestartet</string>
     <string name="gps_stopped">GPS angehalten</string>
     <string name="stopped">Gestoppt</string>
@@ -180,16 +180,16 @@
     <string name="owncloud_setup_title">ownCloud</string>
     <string name="owncloud_server_summary">ownCloud - Basis-URL</string>
     <string name="owncloud_directory_summary">Ordner, der auf ownCloud-Server verwendet werden soll. Stellen Sie sicher, dass der Ordner vorhanden ist.</string>
-    <string name="owncloud_test_summary">Testdatei, die zum ownCloud-Server hochladen werden soll</string>
+    <string name="owncloud_test_summary">Eine Testdatei auf den ownCloud-Server hochladen</string>
     <string name="owncloud_testing">Hochladen zu ownCloud testen</string>
     <string name="menu_upload">Hochladen</string>
     <string name="autoemail_from">Absenderadresse</string>
     <string name="autoemail_from_summary">Einige E-Mail-Anbieter verlangen eine Absenderadresse. Verwenden Sie diese nur, wenn es erforderlich ist.</string>
     <string name="google_drive_clearauthorization_summary">Lokale Google Drive-Einstellungen wurden entfernt. Um den Zugriff dauerhaft zu widerrufen, müssen die Google-Kontoeinstellungen angepasst werden</string>
     <string name="google_drive_setup_title">Google Drive</string>
-    <string name="google_drive_test_summary">Testdatei auf Google Drive hochladen</string>
+    <string name="google_drive_test_summary">Eine Testdatei auf Google Drive hochladen</string>
     <string name="google_drive_test_title">Hochladen testen</string>
-    <string name="google_drive_testupload_success">Hochgeladen. Bitte prüfen Sie Ihre Google-Dokumente auf eine neue Datei.</string>
+    <string name="google_drive_testupload_success">Hochgeladen. Bitte prüfen Sie Ihr Google Drive auf eine neue Datei.</string>
     <string name="autoemail_sendto_csv">Einzelne E-Mail-Adressen durch Kommata trennen</string>
     <string name="autosend_enabled">Automatisches Senden erlauben</string>
     <string name="autosend_enabled_summary">Ermöglicht das Senden der Dateien an verschiedene Ziele mit einer bestimmten Frequenz oder wenn sich der Name aufgrund benutzerdefinierter Benennung ändert</string>
@@ -329,7 +329,7 @@
     <string name="gpslogger_permissions_rationale_message_location_background"><![CDATA[<b>Jederzeit zulassen</b> – Erlaubt dieser App, Standortaktualisierungen zu empfangen, wenn sie im Hintergrund ausgeführt wird. ]]></string>
     <string name="gpslogger_permissions_rationale_message_battery_optimization"><![CDATA[<b>Akkuoptimierung ignorieren</b> – Erlaubt dieser App, im Hintergrund zu laufen, indem die Akkuoptimierung reduziert wird. ]]></string>
     <string name="gpslogger_permissions_permanently_denied"><![CDATA[Sie haben eine oder mehrere Berechtigungen abgelehnt, die diese App benötigt. Sie müssen die App neu starten oder in den Systemeinstellungen diese Berechtigungen erteilen. <br /><br />Wenn Sie die Berechtigungen permanent abgelehnt haben, können Sie diese in den Systemeinstellungen zurücksetzen. ]]></string>
-    <string name="gpslogger_permissions_background_location"><![CDATA[Damit GPSLogger im Hintergrund laufen kann, müssen Sie ihm eine zusätzliche Berechtigung erteilen. Auf dem nächsten Bildschirm wählen Sie bitte: ]]></string>
+    <string name="gpslogger_permissions_background_location"><![CDATA[Damit GPSLogger im Hintergrund laufen kann, müssen Sie der App eine zusätzliche Berechtigung erteilen. Auf dem nächsten Bildschirm wählen Sie bitte:]]></string>
     <string name="privacy_policy">Datenschutzbestimmungen</string>
     <string name="debuglog_attach_to_email">Fehlerprotokolldatei an E-Mail anhängen</string>
     <string name="debuglog_attach_to_email_summary">Die Fehlerprotokolldatei wird zusammen mit anderen Diagnoseinformationen an die E-Mail angehängt</string>
@@ -385,7 +385,7 @@
     <string name="txt_speed_kph">Geschwindigkeit (in km/h):</string>
     <string name="hide_notification_from_lock_screen">Benachrichtigung auf dem Sperrbildschirm ausblenden</string>
     <string name="prompt_for_details_when_logging_starts">Bei Beginn der Aufzeichnung nach Details fragen</string>
-    <string name="started_at">Gestartet am</string>
+    <string name="started_at">gestartet am</string>
     <string name="gpslogger_permissions_rationale_message_notification"><![CDATA[<b>Benachrichtigungen</b> – Erlaubt die Anzeige einer Benachrichtigung. Dies hilft dabei, den Protokollierungsdienst aufrechtzuerhalten. ]]></string>
     <string name="passive_filter_time_title">Aktualisierungsintervall für passive Standorte</string>
     <string name="passive_filter_time_summary">Reduzieren Sie redundante passive Standortaktualisierungen, indem Sie das minimale Erfassungsintervall (in Sekunden) anpassen.</string>
@@ -404,14 +404,10 @@
     <string name="significant_motion_bypass_interval_summary">Bei längeren Zeiträumen ohne nennenswerte Bewegung wird die Überprüfung gelegentlich übersprungen und dennoch ein Herzschlagprotokoll gemäß diesem Intervall erstellt. Bei einem Wert von weniger als 1 Minute wird das Intervall deaktiviert.</string>
     <string name="http_file_upload_http_headers">HTTP-Header</string>
     <string name="app_name_debug">GPSLogger DEV</string>
-    <string name="dawarich_bulk_min_title">Mindestpositionen je Sammelupload</string>
-    <string name="dawarich_bulk_min_summary">Mindestanzahl an Positionen die benötigt wird, bevor ein Sammelupload
-        stattfindet (es wird bis zum Erreichen gewartet)
-    </string>
-    <string name="dawarich_bulk_max_title">Maximalpositionen je Sammelupload</string>
-    <string name="dawarich_bulk_max_summary">Maximalanzahl an Positionen, welche mit einer Sammelanfrage gesendet
-        werden
-    </string>
+    <string name="dawarich_bulk_min_title">Mindestanzahl an Standorten für Massen-Upload</string>
+    <string name="dawarich_bulk_min_summary">Mindestanzahl an Standorten für ein Massen-Upload (wartet bis zum Erreichen dieser Anzahl, bevor übermittelt wird)</string>
+    <string name="dawarich_bulk_max_title">Maximale Anzahl an Standorten für Massen-Upload</string>
+    <string name="dawarich_bulk_max_summary">Maximale Anzahl an Standorten, die in einer einzigen Massen-Upload-Anfrage gesendet werden</string>
     <string name="log_dawarich_setup_title">Dawarich</string>
     <string name="log_dawarich_title">In eine Dawarich-Instanz protokollieren</string>
     <string name="log_dawarich_summary_detailed">Sendet die aufgezeichnete Position an eine definierte Dawarich-Instanz</string>
