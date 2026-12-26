@@ -42,7 +42,7 @@
     <string name="meters"> Meter</string>
     <string name="error">Fehler</string>
     <string name="error_connection">Verbindungsfehler. Bitte prüfen Sie Ihre Telefoneinstellungen.</string>
-    <string name="seconds">Sekunde(n)</string>
+    <string name="seconds"> Sekunde(n)</string>
     <string name="minutes"> Minute(n)</string>
     <string name="hours">Stunden</string>
     <string name="gpsprovider_unavailable">Kein GPS-Anbieter verfügbar. Bitte überprüfen Sie Ihre Einstellungen für Standortdienste und aktivieren Sie einen Dienst für die Standortbestimmung.    </string>
