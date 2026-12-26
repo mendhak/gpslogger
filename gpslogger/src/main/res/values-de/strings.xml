@@ -146,7 +146,7 @@
     <string name="autoemail_test">Eine Testnachricht mit den o. g. Einstellungen senden</string>
     <string name="autoemail_sendingtest">Testnachricht wird gesendet</string>
     <string name="autoemail_testresult_success">Nachricht wurde gesendet</string>
-    <string name="fix_obtained">Position abgerufen</string>
+    <string name="fix_obtained">Korrektur erhalten</string>
     <string name="started_waiting">GPS zur Positionsbestimmung gestartet</string>
     <string name="gps_stopped">GPS angehalten</string>
     <string name="stopped">Gestoppt</string>
