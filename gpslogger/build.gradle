@@ -94,6 +94,12 @@ android {
     }
     namespace 'com.mendhak.gpslogger'
 
+    compileOptions {
+        coreLibraryDesugaringEnabled true
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
 
     //Release signing key
     if (project.hasProperty("RELEASE_STORE_FILE")) {
@@ -135,6 +141,7 @@ android {
 
 
 dependencies {
+    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.5'
 
 //    implementation 'androidx.legacy:legacy-support-v4:1.0.0'
     implementation "androidx.activity:activity:1.9.2"
