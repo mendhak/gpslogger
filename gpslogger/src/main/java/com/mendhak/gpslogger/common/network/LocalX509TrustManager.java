@@ -35,6 +35,8 @@ import javax.net.ssl.TrustManager;
 import javax.net.ssl.TrustManagerFactory;
 import javax.net.ssl.X509TrustManager;
 
+import okhttp3.internal.tls.OkHostnameVerifier;
+
 /**
  * @author David A. Velasco
  * @author Mendhak
@@ -45,6 +47,7 @@ public class LocalX509TrustManager implements X509TrustManager {
 
     private X509TrustManager standardTrustManager = null;
     private KeyStore knownServersKeyStore;
+    private String host;
 
     /**
      * Constructor for LocalX509TrustManager
@@ -61,6 +64,17 @@ public class LocalX509TrustManager implements X509TrustManager {
         standardTrustManager = findX509TrustManager(factory);
 
         this.knownServersKeyStore = knownServersKeyStore;
+    }
+
+    /**
+     * For clients that don't check the hostname themselves (FTP and SMTP).
+     *
+     * @param  host    Certificates not accepted by the user must also be issued to this host.
+     */
+    public LocalX509TrustManager(KeyStore knownServersKeyStore, String host)
+            throws NoSuchAlgorithmException, KeyStoreException, CertStoreException {
+        this(knownServersKeyStore);
+        this.host = host;
     }
 
 
@@ -127,6 +141,10 @@ public class LocalX509TrustManager implements X509TrustManager {
                 }
             }
 
+            if (host != null && !OkHostnameVerifier.INSTANCE.verify(host, certificates[0])) {
+                throw new CertificateValidationException(certificates[0], "Certificate was not issued to " + host, null);
+            }
+
         }
     }
 
@@ -142,7 +160,7 @@ public class LocalX509TrustManager implements X509TrustManager {
     public boolean isKnownServer(X509Certificate cert) {
         try {
             LOG.debug("Checking for certificate - HashCode: " + cert.hashCode() + ", Subject: " + cert.getSubjectDN().getName() + ", in keystore: " + Boolean.toString(knownServersKeyStore.isCertificateEntry(Integer.toString(cert.hashCode()))));
-            return (knownServersKeyStore.isCertificateEntry(Integer.toString(cert.hashCode())));
+            return cert.equals(knownServersKeyStore.getCertificate(Integer.toString(cert.hashCode())));
         }
         catch (KeyStoreException e) {
             LOG.error("Fail while checking certificate in the known-servers store",e);
