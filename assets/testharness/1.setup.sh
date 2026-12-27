@@ -13,8 +13,8 @@ docker exec gpslogger-ftpd-server pure-pw mkdb
 
 echo "----------------------------------------------------------------------"
 echo "FTP            : $SERVERIP:21, bob Passw0rd"
-echo "SMTP w/ TLS    : $SERVERIP:525 noreply@COFFEE.home:docker relays to :1025"
-echo "SMTP no TLS    : $SERVERIP:1025 view on http://$SERVERIP:8025"
+echo "SMTP w/ TLS    : $SERVERIP:587 noreply:docker relays to :1025"
+echo "SMTP no TLS    : $SERVERIP:525 view on http://$SERVERIP:8025"
 echo "UDP            : $SERVERIP:4001"
 echo "NextCloud       : http://$SERVERIP:80"
 echo "HTTPS          : http://$SERVERIP:8081 and https://$SERVERIP:8443"

@@ -1,4 +1,3 @@
-version: '3'
 services:
 
   nextcloud-server:
@@ -21,14 +20,6 @@ services:
     environment:
       PUBLICHOST: ${SERVERIP}
 
-  mail:
-    container_name: gpslogger-mail-server
-    image: mailhog/mailhog
-    ports:
-    - "1025:1025"
-    - "8025:8025"
-
-
   udp:
     container_name: gpslogger-udp-server
     image: mendhak/udp-listener
@@ -45,19 +36,18 @@ services:
       - "0.0.0.0:8081:8080"
       - "0.0.0.0:8443:8443"
 
-  postfix:
+  mailpit:
+    image: axllent/mailpit@sha256:1f1a10999bb1ff72519f4d2693b1e08d878dd90f3beeb6abb5ecf1889f960721 # axllent/mailpit:latest 2026-12-27
     container_name: gpslogger-securemail-server
-    image: catatnight/postfix
     ports:
-      - "525:25"
-      - "587:587"
-    environment: #noreply@COFFEE.home username is case sensitive
-      - maildomain=COFFEE.home
-      - smtp_user=noreply:docker
-    volumes:
-      - ./postfixstorage/postfix/main.cf:/etc/postfix/main.cf
-      - /etc/ssl/certs/ssl-cert-snakeoil.pem:/etc/ssl/certs/ssl-cert-snakeoil.pem:ro
-      - /etc/ssl/private/ssl-cert-snakeoil.key:/etc/ssl/private/ssl-cert-snakeoil.key:ro
+      - "525:1025"   # SMTP (STARTTLS / Plain)
+      - "587:1025"   # SMTP (STARTTLS)
+      - "8025:8025"  # Web UI
+    environment:
+      MP_SMTP_REQUIRE_TLS: "true"
+      MP_SMTP_AUTH: "noreply:docker"
+      MP_VERBOSE: "true"
+    entrypoint: ["/mailpit", "--smtp-tls-cert", "sans:localhost,example.com", "--smtp-tls-key",  "sans:localhost,example.com"]
 
   sftpserver:
     container_name: gpslogger-sftp
