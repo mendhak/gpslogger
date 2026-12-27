@@ -11,14 +11,29 @@ services:
       - NEXTCLOUD_ADMIN_PASSWORD=admin
       - NEXTCLOUD_TRUSTED_DOMAINS=${SERVERIP}
 
-  ftpd-server:
-    container_name: gpslogger-ftpd-server
+  ftp:
+    container_name: gpslogger-ftp-server
     image: stilliard/pure-ftpd
     ports:
       - "21:21"
       - "30000-30009:30000-30009"
     environment:
       PUBLICHOST: ${SERVERIP}
+      FTP_USER_NAME: user1
+      FTP_USER_PASS: docker
+      FTP_USER_HOME: /home/user1
+
+  ftps:
+    container_name: gpslogger-ftps-server
+    image: quay.io/bfren/ftps:6.0
+    ports:
+      - "0.0.0.0:9921:21"
+      - "0.0.0.0:18700-18710:18700-18710"
+    environment:
+      - BF_FTPS_EXTERNAL_URI=${SERVERIP}
+      - BF_FTPS_VSFTPD_USER=user1
+      - BF_FTPS_VSFTPD_PASS=docker
+
 
   udp:
     container_name: gpslogger-udp-server

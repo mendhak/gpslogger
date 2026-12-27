@@ -12,7 +12,8 @@ docker exec gpslogger-ftpd-server bash -c 'pure-pw useradd bob -u ftpuser -d /ho
 docker exec gpslogger-ftpd-server pure-pw mkdb
 
 echo "----------------------------------------------------------------------"
-echo "FTP            : $SERVERIP:21, bob Passw0rd"
+echo "FTP            : $SERVERIP:21, user1 docker"
+echo "FTPS           : $SERVERIP:9921, user1 docker"
 echo "SMTP w/ TLS    : $SERVERIP:587 noreply:docker relays to :1025"
 echo "SMTP no TLS    : $SERVERIP:525 view on http://$SERVERIP:8025"
 echo "UDP            : $SERVERIP:4001"
