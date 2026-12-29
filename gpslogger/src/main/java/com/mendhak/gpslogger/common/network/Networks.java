@@ -169,12 +169,16 @@ public class Networks {
     }
 
     public static SSLSocketFactory getSocketFactory(Context context){
+        return getSocketFactory(context, null);
+    }
+
+    public static SSLSocketFactory getSocketFactory(Context context, String host){
         try {
 
             SSLContext sslContext = SSLContext.getInstance("TLS");
             LocalX509TrustManager atm = null;
 
-            atm = new LocalX509TrustManager(getKnownServersStore(context));
+            atm = new LocalX509TrustManager(getKnownServersStore(context), host);
 
             TrustManager[] tms = new TrustManager[] { atm };
             sslContext.init(null, tms, null);

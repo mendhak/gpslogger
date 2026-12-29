@@ -161,7 +161,8 @@ public class CertificateValidationWorkflow implements Runnable {
     }
 
     private void connectToSSLSocket(Socket plainSocket) throws IOException {
-        SSLSocketFactory factory = Networks.getSocketFactory(activity);
+        // HTTPS clients check the hostname themselves, even for accepted certificates
+        SSLSocketFactory factory = Networks.getSocketFactory(activity, serverType == ServerType.HTTPS ? null : host);
         SSLSocket socket = (SSLSocket) factory.createSocket(host, port);
         if(plainSocket!=null){
             socket = (SSLSocket)factory.createSocket(plainSocket,host,port,true);

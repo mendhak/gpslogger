@@ -11,6 +11,7 @@ import com.mendhak.gpslogger.common.PreferenceHelper;
 import com.mendhak.gpslogger.common.Strings;
 import com.mendhak.gpslogger.common.Systems;
 import com.mendhak.gpslogger.common.events.UploadEvents;
+import com.mendhak.gpslogger.common.network.LocalX509TrustManager;
 import com.mendhak.gpslogger.common.network.Networks;
 import com.mendhak.gpslogger.common.slf4j.LoggingOutputStream;
 import com.mendhak.gpslogger.common.slf4j.Logs;
@@ -92,7 +93,7 @@ public class FtpWorker extends Worker {
                 KeyManager km = kmf.getKeyManagers()[0];
 
                 ((FTPSClient) client).setKeyManager(km);
-                ((FTPSClient) client).setTrustManager(Networks.getTrustManager(AppSettings.getInstance()));
+                ((FTPSClient) client).setTrustManager(new LocalX509TrustManager(Networks.getKnownServersStore(AppSettings.getInstance()), server));
 
             } else {
                 client = new FTPClient();

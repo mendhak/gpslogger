@@ -98,6 +98,9 @@ public class AutoEmailWorker extends Worker {
             }
 
 
+            // Set before connecting, in SSL mode the handshake happens during connect()
+            client.setTrustManager(new LocalX509TrustManager(Networks.getKnownServersStore(AppSettings.getInstance()), smtpServer));
+
             // optionally set a timeout to have a faster feedback on errors
             client.setDefaultTimeout(10 * 1000);
             checkReply(client);
@@ -110,7 +113,6 @@ public class AutoEmailWorker extends Worker {
             // if your host accepts STARTTLS, we're good everything will be encrypted, otherwise we're done here
             LOG.debug("Checking TLS...");
 
-            client.setTrustManager(new LocalX509TrustManager(Networks.getKnownServersStore(AppSettings.getInstance())));
             if(!smtpUseSsl && client.execTLS()){
                 client.ehlo("localhost");
             }
