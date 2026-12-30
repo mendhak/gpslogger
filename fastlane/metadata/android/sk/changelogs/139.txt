@@ -1,8 +1,9 @@
 * Snímanie tepu vykoná iba jeden pokus, namiesto neustálych pokusov
-* Povolenie súboru cert, reťazca v dôveryhodnom úložisku
+* Povolenie súboru cert. reťazca v dôveryhodnom úložisku
 * Vylepšenia zaznamenávača Dawarich
 * Používateľské URL s internou IP nevyžadujú internet
 * Experimentálne: poskytovateľ Conscrypt sa dá používať s aktuálnymi verziami Android; pre povolenie PQC
 * Filter preskočenia využíva ms, kvôli lepšej presnosti
 * Zobrazenie minút v desatinnom formáte, na prechod do ďalšieho stupňa
 * Spätné volanie GnssStatus zaregistrované jedenkrát
+* Oprava zabezpečenia: oprava validácie certifikátu
