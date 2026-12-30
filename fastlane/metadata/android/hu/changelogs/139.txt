@@ -6,3 +6,4 @@
 * Ugrásszűrő pontosítás: időértékeket ezredmásodpercben kezeli a pontosabb működés érdekében
 * Földrajzi koordináták megjelenítésének javítása: tizedes percek értéke a következő fok elérésekor fokértékre vált
 * GnssStatus visszahívás regisztráció csak egyszer történik meg
+* Biztonsági javítás: tanúsítványlánc-fájl ellenörzés javítása
