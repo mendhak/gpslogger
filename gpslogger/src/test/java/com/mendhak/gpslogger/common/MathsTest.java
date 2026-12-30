@@ -45,4 +45,17 @@ public class MathsTest {
         assertThat(Maths.isImplausibleJump(356, 0L, 1000L), is(false));
         assertThat(Maths.isImplausibleJump(358, 0L, 1000L), is(true));
     }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void calculateDistance_OutOfRangeCoordinates_ThrowsIllegalArgumentException() {
+        Maths.calculateDistance(-100, -200, -95, -190);
+    }
+
+    @Test
+    public void calculateDistance_ValidCoordinates_ReturnsExpectedDistance() {
+        // Same point
+        assertThat(Maths.calculateDistance(51.5, -0.1, 51.5, -0.1), is(0.0));
+        // Boundary values are accepted
+        assertThat(Maths.calculateDistance(-90, -180, 90, 180) > 0, is(true));
+    }
 }

@@ -31,8 +31,16 @@ public class Maths {
      * @param latitude2  The second point's latitude
      * @param longitude2 The second point's longitude
      * @return The distance between the two points in meters
+     * @throws IllegalArgumentException if any latitude is not within [-90, 90] or longitude is not within [-180, 180]
      */
     public static double calculateDistance(double latitude1, double longitude1, double latitude2, double longitude2) {
+        if (latitude1 < -90 || latitude1 > 90 || latitude2 < -90 || latitude2 > 90) {
+            throw new IllegalArgumentException("Latitude must be between -90 and 90 degrees");
+        }
+        if (longitude1 < -180 || longitude1 > 180 || longitude2 < -180 || longitude2 > 180) {
+            throw new IllegalArgumentException("Longitude must be between -180 and 180 degrees");
+        }
+
         /*
             Haversine formula:
             A = sin²(Δlat/2) + cos(lat1).cos(lat2).sin²(Δlong/2)
