@@ -6,3 +6,4 @@
 * Sprungfilter verwendet Millisekunden für höhere Genauigkeit
 * Anzeige von Dezimalminuten wird auf die nächste Stufe umgestellt
 * GnssStatus-Callback wird einmalig registriert
+* Sicherheitskorrektur: Korrekte Zertifikatsüberprüfung
