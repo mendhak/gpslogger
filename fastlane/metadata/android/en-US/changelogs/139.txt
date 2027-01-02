@@ -1,3 +1,4 @@
+* Validate latitude and longitude ranges in distance calculation
 * Heartbeat will only attempt once instead of trying forever
 * Allow certificate chain file in trust store
 * Dawarich logger improvements
